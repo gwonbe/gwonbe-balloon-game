@@ -28,8 +28,7 @@ abstract class BaseGameState<T extends StatefulWidget> extends State<T> {
   late final Future<void> _bombSfxReady = _bombSfxPlayer.setAudioContext(
     AudioContextConfig(focus: AudioContextConfigFocus.mixWithOthers).build(),
   );
-  Future<void> _popSfxQueue = Future<void>.value();
-  Completer<void>? _activePopSfxCompletion;
+  int _sfxRequestId = 0;
   bool _popSfxDisposed = false;
   bool _isPaused = false;
   bool _isDialogOpen = false;
@@ -118,46 +117,37 @@ abstract class BaseGameState<T extends StatefulWidget> extends State<T> {
     _bgm.stop();
   }
 
-  /// 재생 중인 효과음이 끝나면 대기 중인 풍선 효과음을 순서대로 재생한다.
+  /// 기존 효과음을 멈춘 뒤 풍선 효과음을 재생한다.
   void playBalloonPopSfx() {
-    if (_popSfxDisposed) return;
-    _popSfxQueue = _popSfxQueue.then((_) => _playNextBalloonPopSfx());
-  }
-
-  Future<void> _playNextBalloonPopSfx() async {
-    if (_popSfxDisposed || !mounted) return;
-    StreamSubscription<void>? completionSubscription;
-    final Completer<void> completion = Completer<void>();
-    _activePopSfxCompletion = completion;
-    try {
-      await _popSfxReady;
-      if (_popSfxDisposed || !mounted) return;
-      completionSubscription = _popSfxPlayer.onPlayerComplete.listen((_) {
-        if (!completion.isCompleted) completion.complete();
-      });
-      await _popSfxPlayer.play(AssetSource(AppConst.fileNameSfxPang));
-      await completion.future;
-    } catch (_) {
-      // 효과음 재생 실패가 게임 진행을 막지 않도록 한다.
-    } finally {
-      await completionSubscription?.cancel();
-      if (identical(_activePopSfxCompletion, completion)) {
-        _activePopSfxCompletion = null;
-      }
-    }
+    unawaited(_playSfx(
+      player: _popSfxPlayer,
+      ready: _popSfxReady,
+      asset: AppConst.fileNameSfxPang,
+    ));
   }
 
   /// 폭탄을 눌렀을 때 폭탄 효과음을 재생한다.
   void playBombTapSfx() {
-    unawaited(_playBombTapSfx());
+    unawaited(_playSfx(
+      player: _bombSfxPlayer,
+      ready: _bombSfxReady,
+      asset: AppConst.fileNameSfxBomb,
+    ));
   }
 
-  Future<void> _playBombTapSfx() async {
+  /// 새 효과음이 요청되면 현재 효과음을 멈추고 새 요청만 재생한다.
+  Future<void> _playSfx({
+    required AudioPlayer player,
+    required Future<void> ready,
+    required String asset,
+  }) async {
     if (_popSfxDisposed || !mounted) return;
+    final int requestId = ++_sfxRequestId;
     try {
-      await _bombSfxReady;
-      if (_popSfxDisposed || !mounted) return;
-      await _bombSfxPlayer.play(AssetSource(AppConst.fileNameSfxBomb));
+      await Future.wait([_popSfxPlayer.stop(), _bombSfxPlayer.stop()]);
+      await ready;
+      if (_popSfxDisposed || !mounted || requestId != _sfxRequestId) return;
+      await player.play(AssetSource(asset));
     } catch (_) {
       // 효과음 재생 실패가 게임 진행을 막지 않도록 한다.
     }
@@ -240,8 +230,6 @@ abstract class BaseGameState<T extends StatefulWidget> extends State<T> {
     cancelAllTimers();
     _bgm.dispose();
     _popSfxDisposed = true;
-    final completion = _activePopSfxCompletion;
-    if (completion != null && !completion.isCompleted) completion.complete();
     unawaited(_popSfxPlayer.dispose());
     unawaited(_bombSfxPlayer.dispose());
 
