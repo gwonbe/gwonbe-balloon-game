@@ -98,7 +98,6 @@ class _Game04ScreenState extends BaseGameState<Game04Screen> {
 
   void _startGame() {
     cancelAllTimers();
-    registerGameStart();
     _stopwatch.reset();
     _bestSaveTriggered = false;
     _createGame();
@@ -179,6 +178,7 @@ class _Game04ScreenState extends BaseGameState<Game04Screen> {
     _elapsedMilliseconds = _stopwatch.elapsedMilliseconds;
     stopBgm();
     setState(() => _status = _GameStatus.complete);
+    unawaited(registerGameCompletion());
     unawaited(saveBestScore());
   }
 

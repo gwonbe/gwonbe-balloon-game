@@ -2,11 +2,15 @@ import 'package:device_preview/device_preview.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'package:pangteojyo/l10n/app_localizations.dart';
 
 import 'screens/home_screen.dart';
 
-void main() {
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await MobileAds.instance.initialize();
+
   runApp(
     const MyApp(),
     //kDebugMode ? DevicePreview(enabled: true, builder: (_) => const MyApp(),) : const MyApp(),

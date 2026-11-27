@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:audioplayers/audioplayers.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:pangteojyo/l10n/app_localizations.dart';
+import 'package:pangteojyo/service/admob_service.dart';
 import 'package:pangteojyo/utils/app_bgm.dart';
 import 'package:pangteojyo/utils/app_const.dart';
 import 'package:pangteojyo/utils/bgm_player.dart';
@@ -79,9 +80,10 @@ abstract class BaseGameState<T extends StatefulWidget> extends State<T> {
 
   // ───────── 게임 시작 횟수 / 광고 ─────────
 
-  /// 게임을 시작할 때마다 호출한다. (단계 시작, 재시도 포함)
-  void registerGameStart() {
-    GameStorage.incrementAdCount();
+  /// 게임이 정상적으로 끝났을 때만 광고 횟수를 올린다.
+  Future<void> registerGameCompletion() async {
+    await GameStorage.incrementAdCount();
+    await _showAdIfNeeded(_navigator);
   }
 
   static Future<void> _showAdIfNeeded(NavigatorState? navigator) async {
@@ -99,20 +101,7 @@ abstract class BaseGameState<T extends StatefulWidget> extends State<T> {
     await GameStorage.setAdCount(0);
     if (!navigator.mounted) return;
 
-    final l10n = AppLocalizations.of(navigator.context)!;
-
-    await GameDialog.show<void>(
-      context: navigator.context,
-      title: l10n.baseGameStateAdTimeTitle,
-      message: l10n.baseGameStateAdTimeMessage,
-      buttonsBuilder: (ctx) => [
-        GameDialogButton(
-          label: l10n.baseGameStateConfirmButton,
-          isPrimary: true,
-          onPressed: () => Navigator.of(ctx).pop(),
-        ),
-      ],
-    );
+    await AdmobService.showInterstitialAd();
   }
 
   // ───────── BGM ─────────
@@ -255,11 +244,6 @@ abstract class BaseGameState<T extends StatefulWidget> extends State<T> {
     if (completion != null && !completion.isCompleted) completion.complete();
     unawaited(_popSfxPlayer.dispose());
     unawaited(_bombSfxPlayer.dispose());
-
-    final nav = _navigator;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      _showAdIfNeeded(nav);
-    });
 
     super.dispose();
   }

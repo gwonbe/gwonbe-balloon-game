@@ -247,7 +247,6 @@ class _Game03ScreenState extends BaseGameState<Game03Screen> {
 
   void _startGame() {
     cancelAllTimers();
-    registerGameStart();
     _gameStopwatch.reset();
 
     setState(() {
@@ -273,6 +272,7 @@ class _Game03ScreenState extends BaseGameState<Game03Screen> {
       _pendingNext = false;
     });
 
+    unawaited(registerGameCompletion());
     unawaited(saveBestScore());
   }
 

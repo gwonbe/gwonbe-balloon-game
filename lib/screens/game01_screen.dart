@@ -322,7 +322,6 @@ class _Game01ScreenState extends BaseGameState<Game01Screen>
 
   void _startGame() {
     cancelAllTimers();
-    registerGameStart();
 
     setState(() {
       _lives = kMaxMiss;
@@ -406,6 +405,7 @@ class _Game01ScreenState extends BaseGameState<Game01Screen>
     cancelAllTimers();
     stopBgm();
     setState(() => _status = _GameStatus.gameOver);
+    unawaited(registerGameCompletion());
     unawaited(saveBestScore());
   }
 
