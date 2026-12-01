@@ -185,8 +185,17 @@ class _GameCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final Color color = game.color;
+    final TextScaler textScaler = MediaQuery.textScalerOf(context);
+    final double textScale = textScaler.scale(13) / 13;
+    final double descriptionHeight = 40 * textScale +
+        40 * (textScale - 1).clamp(0.0, double.infinity).toDouble();
+    final int descriptionMaxLines = (descriptionHeight / (13 * 1.35 * textScale))
+        .floor()
+        .clamp(2, 8)
+        .toInt();
+
     return Container(
-      height: 148,
+      height: 148 * textScale,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(26),
         boxShadow: [
@@ -237,7 +246,7 @@ class _GameCard extends StatelessWidget {
                   ),
                 ),
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(18, 16, 14, 16),
+                  padding: const EdgeInsets.fromLTRB(18, 6, 14, 6),
                   child: Row(
                     children: [
                       Container(
@@ -276,14 +285,14 @@ class _GameCard extends StatelessWidget {
                                 color: AppConst.cardTitleColor,
                               ),
                             ),
-                            const SizedBox(height: 6),
+                            const SizedBox(height: 3),
                             SizedBox(
-                              height: 40,
+                              height: descriptionHeight,
                               child: Align(
                                 alignment: Alignment.centerLeft,
                                 child: Text(
                                   game.description,
-                                  maxLines: 2,
+                                  maxLines: descriptionMaxLines,
                                   overflow: TextOverflow.ellipsis,
                                   style: TextStyle(
                                     fontSize: 13,
@@ -293,7 +302,7 @@ class _GameCard extends StatelessWidget {
                                 ),
                               ),
                             ),
-                            const SizedBox(height: 7),
+                            const SizedBox(height: 4),
                             Row(
                               children: [
                                 Icon(
@@ -318,12 +327,6 @@ class _GameCard extends StatelessWidget {
                             ),
                           ],
                         ),
-                      ),
-                      const SizedBox(width: 6),
-                      Icon(
-                        Icons.arrow_forward_rounded,
-                        color: color.withValues(alpha: 0.75),
-                        size: 21,
                       ),
                     ],
                   ),
