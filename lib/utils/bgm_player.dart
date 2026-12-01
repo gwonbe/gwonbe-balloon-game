@@ -20,10 +20,13 @@ class BgmPlayer {
   final AudioPlayer _player = AudioPlayer();
   StreamSubscription<void>? _completeSub;
   Timer? _repeatTimer;
+  Timer? _positionTimer;
 
   bool _active = false; // 시작된 상태 여부
   bool _waitingReplay = false; // 곡이 끝나고 2초 대기 중인지
   bool _disposed = false;
+  Duration? _pausedPosition;
+  Duration _lastPosition = Duration.zero;
 
   /// 재생 시작. 이미 시작된 상태면 아무것도 하지 않음
   /// (단계가 바뀔 때마다 호출해도 음악이 처음부터 다시 시작되지 않음).
@@ -37,12 +40,20 @@ class BgmPlayer {
 
   Future<void> _play({Duration? position}) async {
     _waitingReplay = false;
+    _positionTimer?.cancel();
+    _lastPosition = position ?? Duration.zero;
     await _player.play(AssetSource(assetPath), position: position);
+    _positionTimer = Timer.periodic(const Duration(milliseconds: 250), (_) async {
+      if (!_active || _disposed || _waitingReplay) return;
+      final current = await _player.getCurrentPosition();
+      if (current != null) _lastPosition = current;
+    });
   }
 
   void _scheduleReplay() {
     if (!_active || _disposed) return;
     _waitingReplay = true;
+    _positionTimer?.cancel();
     _repeatTimer?.cancel();
     _repeatTimer = Timer(repeatDelay, () {
       if (_active && !_disposed) _play(position: replayPosition);
@@ -53,7 +64,10 @@ class BgmPlayer {
   Future<void> pause() async {
     if (!_active || _disposed) return;
     _repeatTimer?.cancel();
+    _positionTimer?.cancel();
     if (!_waitingReplay) {
+      final current = await _player.getCurrentPosition();
+      _pausedPosition = current == null || (current == Duration.zero && _lastPosition > Duration.zero) ? _lastPosition : current;
       await _player.pause();
     }
   }
@@ -64,7 +78,9 @@ class BgmPlayer {
     if (_waitingReplay) {
       _scheduleReplay(); // 대기 중이었다면 다시 2초 뒤 재생
     } else {
-      await _player.resume();
+      final position = _pausedPosition;
+      _pausedPosition = null;
+      await _play(position: position ?? startPosition);
     }
   }
 
@@ -72,7 +88,9 @@ class BgmPlayer {
   Future<void> stop() async {
     _active = false;
     _waitingReplay = false;
+    _pausedPosition = null;
     _repeatTimer?.cancel();
+    _positionTimer?.cancel();
     if (!_disposed) await _player.stop();
   }
 
@@ -81,6 +99,7 @@ class BgmPlayer {
     _disposed = true;
     _active = false;
     _repeatTimer?.cancel();
+    _positionTimer?.cancel();
     await _completeSub?.cancel();
     await _player.dispose();
   }

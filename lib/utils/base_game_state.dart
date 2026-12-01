@@ -18,7 +18,7 @@ import 'package:flutter/material.dart';
 /// 게임 화면 공통 부모 State.
 /// - BGM 재생/정지/일시정지/재개/해제
 /// - 일시정지 버튼(확인창) 및 공용 다이얼로그 UI
-abstract class BaseGameState<T extends StatefulWidget> extends State<T> {
+abstract class BaseGameState<T extends StatefulWidget> extends State<T> with WidgetsBindingObserver {
   late final BgmPlayer _bgm = createBgmPlayer();
   final AudioPlayer _popSfxPlayer = AudioPlayer();
   final AudioPlayer _bombSfxPlayer = AudioPlayer();
@@ -32,6 +32,7 @@ abstract class BaseGameState<T extends StatefulWidget> extends State<T> {
   bool _popSfxDisposed = false;
   bool _isPaused = false;
   bool _isDialogOpen = false;
+  bool _appWasBackgrounded = false;
 
   /// 광고 횟수 기준
   static const int kAdThreshold = 5;
@@ -75,6 +76,39 @@ abstract class BaseGameState<T extends StatefulWidget> extends State<T> {
   void didChangeDependencies() {
     super.didChangeDependencies();
     _navigator = Navigator.of(context);
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      final bool showPauseDialog = _appWasBackgrounded && isPlaying && _isPaused;
+      _appWasBackgrounded = false;
+      if (showPauseDialog) unawaited(this.showPauseDialog());
+      return;
+    }
+
+    if (state != AppLifecycleState.inactive && state != AppLifecycleState.hidden && state != AppLifecycleState.paused) {
+      return;
+    }
+
+    if (_appWasBackgrounded) return;
+    _appWasBackgrounded = true;
+    if (!isPlaying || _isPaused) return;
+
+    cancelAllTimers();
+    _bgm.pause();
+    if (mounted) {
+      setState(() {
+        onPause();
+        _isPaused = true;
+      });
+    }
   }
 
   // ───────── 게임 시작 횟수 / 광고 ─────────
@@ -180,6 +214,7 @@ abstract class BaseGameState<T extends StatefulWidget> extends State<T> {
     if (_isDialogOpen) return;
     _isDialogOpen = true;
 
+    final bool alreadyPaused = isPlaying && _isPaused;
     final bool pausedByDialog = isPlaying && !_isPaused;
     if (pausedByDialog) _pauseGame();
 
@@ -187,7 +222,7 @@ abstract class BaseGameState<T extends StatefulWidget> extends State<T> {
 
     if (navigator == null || !navigator.mounted) {
       _isDialogOpen = false;
-      if (pausedByDialog && mounted) {
+      if ((pausedByDialog || alreadyPaused) && mounted) {
         _resumeGame();
       }
       return;
@@ -222,11 +257,12 @@ abstract class BaseGameState<T extends StatefulWidget> extends State<T> {
       return;
     }
 
-    if (pausedByDialog) _resumeGame();
+    if (pausedByDialog || alreadyPaused) _resumeGame();
   }
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     cancelAllTimers();
     _bgm.dispose();
     _popSfxDisposed = true;
