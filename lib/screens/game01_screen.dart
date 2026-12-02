@@ -646,8 +646,11 @@ class _Game01ScreenState extends BaseGameState<Game01Screen>
     return buildDialogCard(
       title: l10n.game01ScreenGameOverTitle,
       message: l10n.game01ScreenGameOverMessage(kMaxMiss, _score),
-      primaryLabel: l10n.game01ScreenRetryButton,
+      primaryLabel: l10n.baseGameStateNewGameButton,
       onPrimaryAction: _startGame,
+      secondaryLabel: l10n.baseGameStateListButton,
+      onSecondaryAction: () => Navigator.of(context).maybePop(),
+      showQuitButton: false,
     );
   }
 }

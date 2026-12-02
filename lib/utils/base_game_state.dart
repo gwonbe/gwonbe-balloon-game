@@ -32,6 +32,9 @@ abstract class BaseGameState<T extends StatefulWidget> extends State<T> with Wid
   bool _popSfxDisposed = false;
   bool _isPaused = false;
   bool _isDialogOpen = false;
+  bool _isFinishingGame = false;
+  bool _adShownForResult = false;
+  Future<void> _completionRegistration = Future<void>.value();
   bool _appWasBackgrounded = false;
 
   /// 광고 횟수 기준
@@ -114,27 +117,54 @@ abstract class BaseGameState<T extends StatefulWidget> extends State<T> with Wid
   // ───────── 게임 시작 횟수 / 광고 ─────────
 
   /// 게임이 정상적으로 끝났을 때만 광고 횟수를 올린다.
-  Future<void> registerGameCompletion() async {
-    await GameStorage.incrementAdCount();
-    await _showAdIfNeeded(_navigator);
+  Future<void> registerGameCompletion() {
+    _adShownForResult = false;
+    return _completionRegistration = _registerGameCompletion();
   }
 
-  static Future<void> _showAdIfNeeded(NavigatorState? navigator) async {
-    if (navigator == null || !navigator.mounted) return;
+  Future<void> _registerGameCompletion() async {
+    try {
+      await GameStorage.incrementAdCount();
+    } catch (_) {
+      // 저장소 오류가 게임 종료를 막지 않도록 한다.
+    }
+  }
 
-    final int count = await GameStorage.getAdCount();
-    if (!navigator.mounted) return;
-    if (count < kAdThreshold) return;
+  /// 결과 화면 버튼을 처음 누르면 광고를 표시하고, 광고가 끝난 뒤에도
+  /// 결과 화면을 유지한다. 버튼을 다시 누르면 원래 동작을 실행한다.
+  Future<void> handleGameOverAction(VoidCallback action) async {
+    if (_isFinishingGame) return;
+    if (_adShownForResult) {
+      action();
+      return;
+    }
 
-    final List<ConnectivityResult> connectivity = await Connectivity().checkConnectivity();
-    if (!navigator.mounted) return;
-    final bool isConnected = connectivity.any((result) => result != ConnectivityResult.none);
-    if (!isConnected) return;
+    if (mounted) setState(() => _isFinishingGame = true);
+    bool adFlowStarted = false;
+    try {
+      await _completionRegistration;
+      final int count = await GameStorage.getAdCount();
+      if (count >= kAdThreshold && await _hasNetworkConnection()) {
+        adFlowStarted = true;
+        await GameStorage.setAdCount(0);
+        for (int attempt = 0; attempt < 3; attempt++) {
+          if (await AdmobService.showInterstitialAd()) break;
+        }
+      }
+      _adShownForResult = true;
+    } catch (_) {
+      _adShownForResult = true;
+    } finally {
+      if (mounted) setState(() => _isFinishingGame = false);
+    }
 
-    await GameStorage.setAdCount(0);
-    if (!navigator.mounted) return;
+    // 실제 광고 흐름이 시작되지 않은 경우 버튼 동작을 그대로 실행한다.
+    if (!adFlowStarted) action();
+  }
 
-    await AdmobService.showInterstitialAd();
+  static Future<bool> _hasNetworkConnection() async {
+    final connectivity = await Connectivity().checkConnectivity();
+    return connectivity.any((result) => result != ConnectivityResult.none);
   }
 
   // ───────── BGM ─────────
@@ -298,15 +328,25 @@ abstract class BaseGameState<T extends StatefulWidget> extends State<T> with Wid
   /// 게임이 종료되면 PopScope가 화면 이동을 허용한다.
   Widget withSystemBackPause(Widget child) {
     return PopScope<Object?>(
-      canPop: !isPlaying,
+      canPop: !isPlaying && !_isFinishingGame,
       onPopInvokedWithResult: (bool didPop, Object? result) {
         // 이미 화면 이동이 완료됐거나 게임이 종료된 경우 무시
-        if (didPop || !isPlaying) return;
+        if (didPop || _isFinishingGame || !isPlaying) return;
 
         // 게임 진행 중일 때만 일시정지 창 표시
         showPauseDialog();
       },
-      child: child,
+      child: Stack(
+        children: [
+          child,
+          if (_isFinishingGame) ...[
+            const Positioned.fill(
+              child: ModalBarrier(dismissible: false, color: Color(0x66000000)),
+            ),
+            const Center(child: CircularProgressIndicator()),
+          ],
+        ],
+      ),
     );
   }
 
@@ -319,6 +359,8 @@ abstract class BaseGameState<T extends StatefulWidget> extends State<T> with Wid
     required String primaryLabel,
     required VoidCallback onPrimaryAction,
     bool showQuitButton = true,
+    String? secondaryLabel,
+    VoidCallback? onSecondaryAction,
   }) {
     final l10n = AppLocalizations.of(context)!;
 
@@ -326,15 +368,22 @@ abstract class BaseGameState<T extends StatefulWidget> extends State<T> with Wid
       title: title,
       message: message,
       buttons: [
-        if (showQuitButton)
+        if (secondaryLabel != null && onSecondaryAction != null)
+          GameDialogButton(
+            label: secondaryLabel,
+            onPressed: () => handleGameOverAction(onSecondaryAction),
+          )
+        else if (showQuitButton)
           GameDialogButton(
             label: l10n.baseGameStateQuitButton,
-            onPressed: () => Navigator.of(context).maybePop(),
+            onPressed: () => handleGameOverAction(
+              () => Navigator.of(context).maybePop(),
+            ),
           ),
         GameDialogButton(
           label: primaryLabel,
           isPrimary: true,
-          onPressed: onPrimaryAction,
+          onPressed: () => handleGameOverAction(onPrimaryAction),
         ),
       ],
     );

@@ -62,6 +62,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get baseGameStateConfirmButton => 'Confirm';
 
   @override
+  String get baseGameStateListButton => 'Back to List';
+
+  @override
+  String get baseGameStateNewGameButton => 'New Game';
+
+  @override
   String get baseGameStatePauseTitle => 'Paused ️';
 
   @override
@@ -210,12 +216,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String game04ScreenCompleteMessage(String time) {
     return 'Time: ${time}s';
   }
-
-  @override
-  String get game04ScreenListButton => 'Back to List';
-
-  @override
-  String get game04ScreenReplayButton => 'New Game';
 
   @override
   String get game04ScreenRuleChangeFeedback => 'Rule Change!';

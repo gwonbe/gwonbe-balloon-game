@@ -554,8 +554,10 @@ class _Game03ScreenState extends BaseGameState<Game03Screen> {
     return buildDialogCard(
       title: l10n.game03ScreenGameOverTitle,
       message: l10n.game03ScreenGameOverMessage(_score),
-      primaryLabel: l10n.game03ScreenConfirmButton,
-      onPrimaryAction: () => Navigator.of(context).maybePop(),
+      primaryLabel: l10n.baseGameStateNewGameButton,
+      onPrimaryAction: _startGame,
+      secondaryLabel: l10n.baseGameStateListButton,
+      onSecondaryAction: () => Navigator.of(context).maybePop(),
       showQuitButton: false,
     );
   }

@@ -60,6 +60,12 @@ class AppLocalizationsKo extends AppLocalizations {
   String get baseGameStateConfirmButton => '확인';
 
   @override
+  String get baseGameStateListButton => '목록으로';
+
+  @override
+  String get baseGameStateNewGameButton => '새로 시작';
+
+  @override
   String get baseGameStatePauseTitle => '일시정지';
 
   @override
@@ -205,12 +211,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String game04ScreenCompleteMessage(String time) {
     return '걸린 시간: $time초';
   }
-
-  @override
-  String get game04ScreenListButton => '목록으로';
-
-  @override
-  String get game04ScreenReplayButton => '새로 시작';
 
   @override
   String get game04ScreenRuleChangeFeedback => '룰 체인지!';

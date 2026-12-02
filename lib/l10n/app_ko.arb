@@ -36,6 +36,8 @@
   "baseGameStateAdTimeTitle": "^_^",
   "baseGameStateAdTimeMessage": "당신의 하루를 응원합니다!",
   "baseGameStateConfirmButton": "확인",
+  "baseGameStateListButton": "목록으로",
+  "baseGameStateNewGameButton": "새로 시작",
   "baseGameStatePauseTitle": "일시정지",
   "baseGameStatePauseMessage": "게임을 중단하시겠습니까?",
   "baseGameStateQuitButton": "중단하기",
@@ -132,7 +134,5 @@
       }
     }
   },
-  "game04ScreenListButton": "목록으로",
-  "game04ScreenReplayButton": "새로 시작",
   "game04ScreenRuleChangeFeedback": "룰 체인지!"
 }

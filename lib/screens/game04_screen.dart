@@ -300,22 +300,16 @@ class _Game04ScreenState extends BaseGameState<Game04Screen> {
   }
 
   Widget _buildCompleteOverlay() {
-    return GameDialogOverlay(
+    return buildDialogCard(
       title: l10n.game04ScreenCompleteTitle,
       message: l10n.game04ScreenCompleteMessage(
         _formatTime(_elapsedMilliseconds),
       ),
-      buttons: [
-        GameDialogButton(
-          label: l10n.game04ScreenListButton,
-          onPressed: () => Navigator.of(context).maybePop(),
-        ),
-        GameDialogButton(
-          label: l10n.game04ScreenReplayButton,
-          isPrimary: true,
-          onPressed: _startGame,
-        ),
-      ],
+      primaryLabel: l10n.baseGameStateNewGameButton,
+      onPrimaryAction: _startGame,
+      secondaryLabel: l10n.baseGameStateListButton,
+      onSecondaryAction: () => Navigator.of(context).maybePop(),
+      showQuitButton: false,
     );
   }
 

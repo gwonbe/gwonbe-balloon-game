@@ -36,6 +36,8 @@
   "baseGameStateAdTimeTitle": "^_^",
   "baseGameStateAdTimeMessage": "We’re cheering you on today!",
   "baseGameStateConfirmButton": "Confirm",
+  "baseGameStateListButton": "Back to List",
+  "baseGameStateNewGameButton": "New Game",
   "baseGameStatePauseTitle": "Paused ️",
   "baseGameStatePauseMessage": "Do you want to quit the game?",
   "baseGameStateQuitButton": "Quit",
@@ -132,7 +134,5 @@
       }
     }
   },
-  "game04ScreenListButton": "Back to List",
-  "game04ScreenReplayButton": "New Game",
   "game04ScreenRuleChangeFeedback": "Rule Change!"
 }

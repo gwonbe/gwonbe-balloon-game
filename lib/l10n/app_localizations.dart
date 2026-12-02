@@ -188,6 +188,18 @@ abstract class AppLocalizations {
   /// **'Confirm'**
   String get baseGameStateConfirmButton;
 
+  /// No description provided for @baseGameStateListButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to List'**
+  String get baseGameStateListButton;
+
+  /// No description provided for @baseGameStateNewGameButton.
+  ///
+  /// In en, this message translates to:
+  /// **'New Game'**
+  String get baseGameStateNewGameButton;
+
   /// No description provided for @baseGameStatePauseTitle.
   ///
   /// In en, this message translates to:
@@ -451,18 +463,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Time: {time}s'**
   String game04ScreenCompleteMessage(String time);
-
-  /// No description provided for @game04ScreenListButton.
-  ///
-  /// In en, this message translates to:
-  /// **'Back to List'**
-  String get game04ScreenListButton;
-
-  /// No description provided for @game04ScreenReplayButton.
-  ///
-  /// In en, this message translates to:
-  /// **'New Game'**
-  String get game04ScreenReplayButton;
 
   /// No description provided for @game04ScreenRuleChangeFeedback.
   ///
