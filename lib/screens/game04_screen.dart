@@ -6,7 +6,7 @@ import 'package:pangteojyo/utils/app_const.dart';
 import 'package:pangteojyo/utils/base_game_state.dart';
 import 'package:pangteojyo/utils/game_storage.dart';
 import 'package:pangteojyo/utils/game_timer_group.dart';
-import 'package:pangteojyo/widgets/info_chip.dart';
+import 'package:pangteojyo/widgets/stopwatch_timer.dart';
 import 'package:flutter/material.dart';
 
 class Game04Screen extends StatefulWidget {
@@ -326,29 +326,79 @@ class _Game04ScreenState extends BaseGameState<Game04Screen> {
         body: GameBackground(
           child: Stack(
             children: [
-              if (showBoard)
-                Positioned.fill(
-                  child: SafeArea(
-                    child: Padding(
-                      padding: const EdgeInsets.fromLTRB(14, 142, 14, 18),
-                      child: _buildBalloonBox(),
+              Positioned.fill(
+                child: Column(
+                  children: [
+                    GameTopBar(
+                      pauseButton: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          buildPauseButton(),
+                          const SizedBox(width: 6),
+                          SizedBox(
+                            width: 58,
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  SizedBox(
+                                    width: 22,
+                                    child: Text(
+                                      '$_poppedCount',
+                                      textAlign: TextAlign.right,
+                                      style: const TextStyle(
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.bold,
+                                        color: AppConst.infoChipValue,
+                                      ),
+                                    ),
+                                  ),
+                                  const Text(
+                                    ' / ',
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.bold,
+                                      color: AppConst.infoChipValue,
+                                    ),
+                                  ),
+                                  const Text(
+                                    '100',
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.bold,
+                                      color: AppConst.infoChipValue,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      center: const SizedBox.shrink(),
+                      trailing: StopwatchTimer(
+                        value: _formatTime(_elapsedMilliseconds),
+                        size: 56,
+                        color: AppConst.game02Color,
+                        faceColor: null,
+                      ),
+                      bottom: showBoard && currentRule != null
+                          ? _buildRuleBoard(currentRule)
+                          : null,
                     ),
-                  ),
+                    if (showBoard)
+                      Expanded(
+                        child: SafeArea(
+                          top: false,
+                          child: Padding(
+                            padding: const EdgeInsets.fromLTRB(14, 8, 14, 18),
+                            child: _buildBalloonBox(),
+                          ),
+                        ),
+                      ),
+                  ],
                 ),
-              GameTopBar(
-                pauseButton: buildPauseButton(),
-                center: GameTopBarCenter(
-                  value: _formatTime(_elapsedMilliseconds),
-                ),
-                trailing: InfoChip(
-                  icon: Icons.bubble_chart_rounded,
-                  value: '$_poppedCount',
-                  unit: '/$_kBalloonCount',
-                  width: 110,
-                ),
-                bottom: showBoard && currentRule != null
-                    ? _buildRuleBoard(currentRule)
-                    : null,
               ),
               if (_feedbackText != null)
                 IgnorePointer(

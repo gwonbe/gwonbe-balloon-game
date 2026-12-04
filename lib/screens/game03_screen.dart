@@ -5,7 +5,7 @@ import 'package:pangteojyo/utils/app_const.dart';
 import 'package:pangteojyo/utils/base_game_state.dart';
 import 'package:pangteojyo/utils/game_storage.dart';
 import 'package:pangteojyo/utils/game_timer_group.dart';
-import 'package:pangteojyo/widgets/info_chip.dart';
+import 'package:pangteojyo/widgets/stopwatch_timer.dart';
 import 'package:flutter/material.dart';
 
 class Game03Screen extends StatefulWidget {
@@ -368,42 +368,58 @@ class _Game03ScreenState extends BaseGameState<Game03Screen> {
         body: GameBackground(
           child: Stack(
             children: [
-              if (showBoard)
-                Positioned.fill(
-                  child: SafeArea(
-                    child: Padding(
-                      padding: const EdgeInsets.fromLTRB(12, 162, 12, 12),
-                      child: LayoutBuilder(builder: (context, constraints) {
-                        final gridHeight = min(240.0, max(140.0, constraints.maxHeight * 0.42));
-                        return Column(children: [
-                          SizedBox(height: gridHeight, child: _buildGrid()),
-                          const SizedBox(height: 12),
-                          Expanded(child: _buildDropArea()),
-                          const SizedBox(height: 10),
-                          GameDialogActionButton(
-                            label: l10n.game03ScreenConfirmButton,
-                            onPressed: _checkAnswer,
-                            color: _round.targetColor,
-                            textColor: Colors.white,
-                            shadowColor: _round.targetColor,
-                            textShadow: true,
-                            fontSize: 20,
-                          ),
-                        ]);
-                      }),
+              Positioned.fill(
+                child: Column(
+                  children: [
+                    GameTopBar(
+                      pauseButton: buildPauseButton(),
+                      center: GameTopBarCenter(value: '$_score'),
+                      trailing: StopwatchTimer(
+                        value: '$_timeLeft',
+                        progress: _timeLeft / _kGameDuration,
+                        color: AppConst.game02Color,
+                      ),
+                      bottom: showBoard ? _buildQuestionBoard() : null,
                     ),
-                  ),
+                    if (showBoard)
+                      Expanded(
+                        child: SafeArea(
+                          top: false,
+                          child: Padding(
+                            padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
+                            child: LayoutBuilder(
+                              builder: (context, constraints) {
+                                final gridHeight = min(
+                                  240.0,
+                                  max(80.0, constraints.maxHeight * 0.42),
+                                );
+                                return Column(
+                                  children: [
+                                    SizedBox(
+                                      height: gridHeight,
+                                      child: _buildGrid(),
+                                    ),
+                                    const SizedBox(height: 12),
+                                    Expanded(child: _buildDropArea()),
+                                    const SizedBox(height: 10),
+                                    GameDialogActionButton(
+                                      label: l10n.game03ScreenConfirmButton,
+                                      onPressed: _checkAnswer,
+                                      color: _round.targetColor,
+                                      textColor: Colors.white,
+                                      shadowColor: _round.targetColor,
+                                      textShadow: true,
+                                      fontSize: 20,
+                                    ),
+                                  ],
+                                );
+                              },
+                            ),
+                          ),
+                        ),
+                      ),
+                  ],
                 ),
-              GameTopBar(
-                pauseButton: buildPauseButton(),
-                center: GameTopBarCenter(value: '$_score'),
-                trailing: InfoChip(
-                  icon: Icons.timer,
-                  value: '$_timeLeft',
-                  unit: l10n.game03ScreenSecondUnit,
-                  width: 90,
-                ),
-                bottom: showBoard ? _buildQuestionBoard() : null,
               ),
               if (_feedbackText != null)
                 FeedbackOverlay(text: _feedbackText!, correct: _feedbackCorrect),

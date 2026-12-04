@@ -136,24 +136,38 @@ class _GameListScreenState extends State<GameListScreen> {
         child: Column(
           children: [
             Expanded(
-              child: ListView.separated(
-                padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
-                itemCount: games.length,
-                separatorBuilder: (context, index) =>
-                    const SizedBox(height: 12),
-                itemBuilder: (context, index) {
-                  final game = games[index];
-                  final int best = _bestScores[game.bestScoreKey] ?? 0;
-
-                  return _GameCard(
-                    game: game,
-                    bestText: best == 0
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  final bestTexts = games.map((game) {
+                    final int best = _bestScores[game.bestScoreKey] ?? 0;
+                    return best == 0
                         ? l10n.gameListScreenNoRecord
-                        : game.bestTextBuilder(best),
-                    onTap: () {
-                      Navigator.of(
-                        context,
-                      ).push(MaterialPageRoute(builder: game.builder));
+                        : game.bestTextBuilder(best);
+                  }).toList();
+                  final cardHeight = _sharedCardHeight(
+                    games,
+                    bestTexts,
+                    constraints.maxWidth - 32,
+                    MediaQuery.textScalerOf(context),
+                    Directionality.of(context),
+                  );
+                  return ListView.separated(
+                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
+                    itemCount: games.length,
+                    separatorBuilder: (context, index) =>
+                        const SizedBox(height: 12),
+                    itemBuilder: (context, index) {
+                      final game = games[index];
+                      return _GameCard(
+                        game: game,
+                        bestText: bestTexts[index],
+                        height: cardHeight,
+                        onTap: () {
+                          Navigator.of(
+                            context,
+                          ).push(MaterialPageRoute(builder: game.builder));
+                        },
+                      );
                     },
                   );
                 },
@@ -174,28 +188,21 @@ class _GameListScreenState extends State<GameListScreen> {
 class _GameCard extends StatelessWidget {
   final GameItem game;
   final String bestText;
+  final double height;
   final VoidCallback onTap;
 
   const _GameCard({
     required this.game,
     required this.bestText,
+    required this.height,
     required this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
     final Color color = game.color;
-    final TextScaler textScaler = MediaQuery.textScalerOf(context);
-    final double textScale = textScaler.scale(13) / 13;
-    final double descriptionHeight = 40 * textScale +
-        40 * (textScale - 1).clamp(0.0, double.infinity).toDouble();
-    final int descriptionMaxLines = (descriptionHeight / (13 * 1.35 * textScale))
-        .floor()
-        .clamp(2, 8)
-        .toInt();
-
     return Container(
-      height: 148 * textScale,
+      height: height,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(26),
         boxShadow: [
@@ -249,8 +256,6 @@ class _GameCard extends StatelessWidget {
                               children: [
                                 Text(
                                   game.title,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
                                   style: const TextStyle(
                                     fontSize: 18,
                                     height: 1.15,
@@ -259,24 +264,17 @@ class _GameCard extends StatelessWidget {
                                   ),
                                 ),
                                 const SizedBox(height: 3),
-                                SizedBox(
-                                  height: descriptionHeight,
-                                  child: Align(
-                                    alignment: Alignment.centerLeft,
-                                    child: Text(
-                                      game.description,
-                                      maxLines: descriptionMaxLines,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: TextStyle(
-                                        fontSize: 13,
-                                        height: 1.35,
-                                        color: Colors.blueGrey.shade700,
-                                      ),
-                                    ),
+                                Text(
+                                  game.description,
+                                  style: TextStyle(
+                                    fontSize: 13,
+                                    height: 1.35,
+                                    color: Colors.blueGrey.shade700,
                                   ),
                                 ),
                                 const SizedBox(height: 4),
                                 Row(
+                                  crossAxisAlignment: CrossAxisAlignment.center,
                                   children: [
                                     Icon(
                                       Icons.emoji_events_rounded,
@@ -287,8 +285,7 @@ class _GameCard extends StatelessWidget {
                                     Expanded(
                                       child: Text(
                                         bestText,
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
+                                        textAlign: TextAlign.left,
                                         style: TextStyle(
                                           fontSize: 12,
                                           fontWeight: FontWeight.w700,
@@ -313,4 +310,55 @@ class _GameCard extends StatelessWidget {
       ),
     );
   }
+}
+
+double _sharedCardHeight(
+  List<GameItem> games,
+  List<String> bestTexts,
+  double cardWidth,
+  TextScaler textScaler,
+  TextDirection textDirection,
+) {
+  final double imageSize = (cardWidth - 20) / 3;
+  final double textWidth = cardWidth - 20 - imageSize - 14;
+  double tallestText = 0;
+
+  double measure(String text, TextStyle style, double width) {
+    final painter = TextPainter(
+      text: TextSpan(text: text, style: style),
+      textDirection: textDirection,
+      textScaler: textScaler,
+    )..layout(maxWidth: width);
+    return painter.height;
+  }
+
+  for (var i = 0; i < games.length; i++) {
+    final game = games[i];
+    final titleHeight = measure(
+      game.title,
+      const TextStyle(fontSize: 18, height: 1.15, fontWeight: FontWeight.w800),
+      textWidth,
+    );
+    final descriptionHeight = measure(
+      game.description,
+      const TextStyle(fontSize: 13, height: 1.35),
+      textWidth,
+    );
+    final recordHeight = measure(
+      bestTexts[i],
+      const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+      textWidth - 21,
+    );
+    final contentHeight =
+        titleHeight +
+        7 +
+        descriptionHeight +
+        4 +
+        recordHeight.clamp(16, double.infinity).toDouble();
+    if (contentHeight > tallestText) tallestText = contentHeight;
+  }
+
+  return (tallestText + 20)
+      .clamp(imageSize + 20, double.infinity)
+      .toDouble();
 }

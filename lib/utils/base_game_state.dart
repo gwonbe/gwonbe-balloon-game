@@ -723,11 +723,10 @@ class GameTopBar extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.center,
               children: [
                 SizedBox(
                   width: 110,
-                  height: 48,
                   child: Align(
                     alignment: Alignment.centerLeft,
                     child: pauseButton,
@@ -736,7 +735,6 @@ class GameTopBar extends StatelessWidget {
                 Expanded(child: Center(child: center)),
                 SizedBox(
                   width: 110,
-                  height: 48,
                   child: Align(
                     alignment: Alignment.centerRight,
                     child: trailing,

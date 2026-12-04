@@ -5,7 +5,7 @@ import 'package:pangteojyo/utils/app_const.dart';
 import 'package:pangteojyo/utils/base_game_state.dart';
 import 'package:pangteojyo/utils/game_storage.dart';
 import 'package:pangteojyo/utils/game_timer_group.dart';
-import 'package:pangteojyo/widgets/info_chip.dart';
+import 'package:pangteojyo/widgets/stopwatch_timer.dart';
 import 'package:flutter/material.dart';
 
 class Game02Screen extends StatefulWidget {
@@ -289,25 +289,31 @@ class _Game02ScreenState extends BaseGameState<Game02Screen> {
         body: GameBackground(
           child: Stack(
             children: [
-              if (showBoard)
-                Positioned.fill(
-                  child: SafeArea(
-                    child: Padding(
-                      padding: const EdgeInsets.only(top: 140),
-                      child: Center(child: _buildGrid()),
+              Positioned.fill(
+                child: Column(
+                  children: [
+                    GameTopBar(
+                      pauseButton: buildPauseButton(),
+                      center: GameTopBarCenter(value: '$_score'),
+                      trailing: StopwatchTimer(
+                        value: '$_timeLeft',
+                        progress: _timeLeft / kGameDuration,
+                        color: AppConst.game02Color,
+                      ),
+                      bottom: showBoard ? _buildQuestionBoard() : null,
                     ),
-                  ),
+                    if (showBoard)
+                      Expanded(
+                        child: SafeArea(
+                          top: false,
+                          child: Padding(
+                            padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
+                            child: Center(child: _buildGrid()),
+                          ),
+                        ),
+                      ),
+                  ],
                 ),
-              GameTopBar(
-                pauseButton: buildPauseButton(),
-                center: GameTopBarCenter(value: '$_score'),
-                trailing: InfoChip(
-                  icon: Icons.timer,
-                  value: '$_timeLeft',
-                  unit: l10n.game02ScreenSecondUnit,
-                  width: 90,
-                ),
-                bottom: showBoard ? _buildQuestionBoard() : null,
               ),
               if (_feedbackText != null)
                 FeedbackOverlay(text: _feedbackText!, correct: _feedbackCorrect),
