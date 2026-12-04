@@ -125,7 +125,7 @@ abstract class AppLocalizations {
   /// No description provided for @game01BestScore.
   ///
   /// In en, this message translates to:
-  /// **'Best: {score} balloons popped'**
+  /// **'{score} balloons popped'**
   String game01BestScore(int score);
 
   /// No description provided for @game02Title.
@@ -143,7 +143,7 @@ abstract class AppLocalizations {
   /// No description provided for @game02BestScore.
   ///
   /// In en, this message translates to:
-  /// **'Best Score: {score} Correct Answers'**
+  /// **'{score} Correct Answers'**
   String game02BestScore(int score);
 
   /// No description provided for @game03Title.
@@ -161,7 +161,7 @@ abstract class AppLocalizations {
   /// No description provided for @game03BestScore.
   ///
   /// In en, this message translates to:
-  /// **'Best Score: {score} Correct Answers'**
+  /// **'{score} Correct Answers'**
   String game03BestScore(int score);
 
   /// No description provided for @gameListScreenNoRecord.
@@ -419,7 +419,7 @@ abstract class AppLocalizations {
   /// No description provided for @game04BestTime.
   ///
   /// In en, this message translates to:
-  /// **'Best time: {time}s'**
+  /// **'{time}s'**
   String game04BestTime(String time);
 
   /// No description provided for @game04ScreenBalloonsUnit.

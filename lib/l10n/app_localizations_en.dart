@@ -22,7 +22,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String game01BestScore(int score) {
-    return 'Best: $score balloons popped';
+    return '$score balloons popped';
   }
 
   @override
@@ -34,7 +34,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String game02BestScore(int score) {
-    return 'Best Score: $score Correct Answers';
+    return '$score Correct Answers';
   }
 
   @override
@@ -46,7 +46,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String game03BestScore(int score) {
-    return 'Best Score: $score Correct Answers';
+    return '$score Correct Answers';
   }
 
   @override
@@ -190,7 +190,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String game04BestTime(String time) {
-    return 'Best time: ${time}s';
+    return '${time}s';
   }
 
   @override

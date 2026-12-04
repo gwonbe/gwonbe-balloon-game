@@ -4,7 +4,7 @@
   "gameListScreenTitle": "게임 목록",
   "game01Title": "둥실둥실",
   "game01Description": "폭탄을 피해 풍선을 터뜨리세요!",
-  "game01BestScore": "최고 기록 : 풍선 {score}개",
+  "game01BestScore": "풍선 {score}개",
   "@game01BestScore": {
     "placeholders": {
       "score": {
@@ -14,7 +14,7 @@
   },
   "game02Title": "구구단을 외자",
   "game02Description": "구구단 정답 풍선을 터뜨리세요!",
-  "game02BestScore": "최고 기록 : {score}개 정답",
+  "game02BestScore": "{score}개 정답",
   "@game02BestScore": {
     "placeholders": {
       "score": {
@@ -24,7 +24,7 @@
   },
   "game03Title": "사칙연산",
   "game03Description": "정답 갯수만큼 풍선을 옮겨주세요!",
-  "game03BestScore": "최고 기록 : {score}개 정답",
+  "game03BestScore": "{score}개 정답",
   "@game03BestScore": {
     "placeholders": {
       "score": {
@@ -112,7 +112,7 @@
   "game03ScreenConfirmButton": "확인",
   "game04Title": "스피드 챌린지",
   "game04Description": "색상 미션에 맞춰 풍선 100개를 빠르게 터뜨리세요!",
-  "game04BestTime": "최고 기록: {time}초",
+  "game04BestTime": "{time}초",
   "@game04BestTime": {
     "placeholders": {
       "time": {

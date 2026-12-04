@@ -4,7 +4,7 @@
   "gameListScreenTitle": "Select a Game",
   "game01Title": "Floating Balloons",
   "game01Description": "Pop balloons while avoiding the bombs!",
-  "game01BestScore": "Best: {score} balloons popped",
+  "game01BestScore": "{score} balloons popped",
   "@game01BestScore": {
     "placeholders": {
       "score": {
@@ -14,7 +14,7 @@
   },
   "game02Title": "Multiplication Challenge",
   "game02Description": "Pop the balloons with the correct multiplication answers!",
-  "game02BestScore": "Best Score: {score} Correct Answers",
+  "game02BestScore": "{score} Correct Answers",
   "@game02BestScore": {
     "placeholders": {
       "score": {
@@ -24,7 +24,7 @@
   },
   "game03Title": "Arithmetic Challenge",
   "game03Description": "Move the number of balloons matching the answer!",
-  "game03BestScore": "Best Score: {score} Correct Answers",
+  "game03BestScore": "{score} Correct Answers",
   "@game03BestScore": {
     "placeholders": {
       "score": {
@@ -112,7 +112,7 @@
   "game03ScreenConfirmButton": "OK",
   "game04Title": "Speed Challenge",
   "game04Description": "Pop 100 balloons according to the color mission as fast as you can!",
-  "game04BestTime": "Best time: {time}s",
+  "game04BestTime": "{time}s",
   "@game04BestTime": {
     "placeholders": {
       "time": {

@@ -22,7 +22,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String game01BestScore(int score) {
-    return '최고 기록 : 풍선 $score개';
+    return '풍선 $score개';
   }
 
   @override
@@ -33,7 +33,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String game02BestScore(int score) {
-    return '최고 기록 : $score개 정답';
+    return '$score개 정답';
   }
 
   @override
@@ -44,7 +44,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String game03BestScore(int score) {
-    return '최고 기록 : $score개 정답';
+    return '$score개 정답';
   }
 
   @override
@@ -185,7 +185,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String game04BestTime(String time) {
-    return '최고 기록: $time초';
+    return '$time초';
   }
 
   @override
