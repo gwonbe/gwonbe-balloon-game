@@ -320,6 +320,8 @@ class _Game04ScreenState extends BaseGameState<Game04Screen> {
     final _TargetRule? currentRule = _status == _GameStatus.playing
         ? _rules[_poppedCount ~/ _kBalloonBatchSize]
         : null;
+    final double counterTextScale =
+        MediaQuery.textScalerOf(context).scale(18) / 18;
 
     return withSystemBackPause(
       Scaffold(
@@ -334,40 +336,56 @@ class _Game04ScreenState extends BaseGameState<Game04Screen> {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           buildPauseButton(),
-                          const SizedBox(width: 6),
+                          const SizedBox(width: 30),
                           SizedBox(
-                            width: 58,
+                            width: 104,
                             child: FittedBox(
                               fit: BoxFit.scaleDown,
                               child: Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
                                   SizedBox(
-                                    width: 22,
-                                    child: Text(
-                                      '$_poppedCount',
-                                      textAlign: TextAlign.right,
-                                      style: const TextStyle(
-                                        fontSize: 12,
+                                    width: 36 * counterTextScale,
+                                    child: Align(
+                                      alignment: Alignment.centerRight,
+                                      child: Text(
+                                        '$_poppedCount',
+                                        softWrap: false,
+                                        maxLines: 1,
+                                        style: const TextStyle(
+                                          fontSize: 18,
+                                          fontWeight: FontWeight.bold,
+                                          color: AppConst.infoChipValue,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                  SizedBox(width: 5 * counterTextScale),
+                                  SizedBox(
+                                    width: 12 * counterTextScale,
+                                    child: const Text(
+                                      '/',
+                                      softWrap: false,
+                                      maxLines: 1,
+                                      style: TextStyle(
+                                        fontSize: 18,
                                         fontWeight: FontWeight.bold,
                                         color: AppConst.infoChipValue,
                                       ),
                                     ),
                                   ),
-                                  const Text(
-                                    ' / ',
-                                    style: TextStyle(
-                                      fontSize: 12,
-                                      fontWeight: FontWeight.bold,
-                                      color: AppConst.infoChipValue,
-                                    ),
-                                  ),
-                                  const Text(
-                                    '100',
-                                    style: TextStyle(
-                                      fontSize: 12,
-                                      fontWeight: FontWeight.bold,
-                                      color: AppConst.infoChipValue,
+                                  SizedBox(width: 5 * counterTextScale),
+                                  SizedBox(
+                                    width: 34 * counterTextScale,
+                                    child: const Text(
+                                      '100',
+                                      softWrap: false,
+                                      maxLines: 1,
+                                      style: TextStyle(
+                                        fontSize: 18,
+                                        fontWeight: FontWeight.bold,
+                                        color: AppConst.infoChipValue,
+                                      ),
                                     ),
                                   ),
                                 ],
@@ -386,6 +404,7 @@ class _Game04ScreenState extends BaseGameState<Game04Screen> {
                       bottom: showBoard && currentRule != null
                           ? _buildRuleBoard(currentRule)
                           : null,
+                      leftWidth: 178,
                     ),
                     if (showBoard)
                       Expanded(

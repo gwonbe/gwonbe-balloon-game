@@ -705,6 +705,7 @@ class GameTopBar extends StatelessWidget {
   final Widget center;
   final Widget trailing;
   final Widget? bottom;
+  final double leftWidth;
 
   const GameTopBar({
     super.key,
@@ -712,6 +713,7 @@ class GameTopBar extends StatelessWidget {
     required this.center,
     required this.trailing,
     this.bottom,
+    this.leftWidth = 110,
   });
 
   @override
@@ -726,7 +728,7 @@ class GameTopBar extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
                 SizedBox(
-                  width: 110,
+                  width: leftWidth,
                   child: Align(
                     alignment: Alignment.centerLeft,
                     child: pauseButton,
