@@ -628,10 +628,10 @@ class _Game01ScreenState extends BaseGameState<Game01Screen>
         children: [
           for (int i = 0; i < kMaxMiss; i++)
             Padding(
-              padding: EdgeInsets.only(right: i == kMaxMiss - 1 ? 0 : 1),
+              padding: EdgeInsets.only(right: i == kMaxMiss - 1 ? 0 : 3),
               child: Icon(
                 Icons.favorite_rounded,
-                size: 16,
+                size: 32,
                 color: i >= kMaxMiss - _lives
                     ? AppConst.infoChipIcon
                     : Colors.transparent,

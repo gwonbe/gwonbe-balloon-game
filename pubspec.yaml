@@ -33,6 +33,7 @@ flutter:
   generate: true
   uses-material-design: true
   assets:
+    - assets/game_item/
     - assets/home_001_ko.png
     - assets/home_001_en.png
     - assets/music_game_001_0-82.mp3

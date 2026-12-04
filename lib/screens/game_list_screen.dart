@@ -11,7 +11,7 @@ import 'package:flutter/material.dart';
 class GameItem {
   final String title;
   final String description;
-  final IconData icon;
+  final String imageAsset;
   final Color color;
   final WidgetBuilder builder;
   final String bestScoreKey;
@@ -22,7 +22,7 @@ class GameItem {
   const GameItem({
     required this.title,
     required this.description,
-    required this.icon,
+    required this.imageAsset,
     required this.color,
     required this.builder,
     required this.bestScoreKey,
@@ -82,7 +82,7 @@ class _GameListScreenState extends State<GameListScreen> {
       GameItem(
         title: l10n.game01Title,
         description: l10n.game01Description,
-        icon: Icons.bubble_chart,
+        imageAsset: 'assets/game_item/game_item_01.png',
         color: AppConst.game01Color,
         builder: (context) => const Game01Screen(),
         bestScoreKey: GameStorage.bestScoreGame01,
@@ -91,7 +91,7 @@ class _GameListScreenState extends State<GameListScreen> {
       GameItem(
         title: l10n.game02Title,
         description: l10n.game02Description,
-        icon: Icons.close,
+        imageAsset: 'assets/game_item/game_item_02.png',
         color: AppConst.game02Color,
         builder: (context) => const Game02Screen(),
         bestScoreKey: GameStorage.bestScoreGame02,
@@ -100,7 +100,7 @@ class _GameListScreenState extends State<GameListScreen> {
       GameItem(
         title: l10n.game03Title,
         description: l10n.game03Description,
-        icon: Icons.calculate,
+        imageAsset: 'assets/game_item/game_item_03.png',
         color: AppConst.game03Color,
         builder: (context) => const Game03Screen(),
         bestScoreKey: GameStorage.bestScoreGame03,
@@ -109,7 +109,7 @@ class _GameListScreenState extends State<GameListScreen> {
       GameItem(
         title: l10n.game04Title,
         description: l10n.game04Description,
-        icon: Icons.bolt_rounded,
+        imageAsset: 'assets/game_item/game_item_04.png',
         color: AppConst.game04Color,
         builder: (context) => const Game04Screen(),
         bestScoreKey: GameStorage.bestScoreGame04,
@@ -221,114 +221,89 @@ class _GameCard extends StatelessWidget {
             onTap: onTap,
             child: Stack(
               children: [
-                Positioned(
-                  right: -24,
-                  top: -34,
-                  child: Container(
-                    width: 112,
-                    height: 112,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: color.withValues(alpha: 0.055),
-                    ),
-                  ),
-                ),
-                Positioned(
-                  right: 32,
-                  bottom: -43,
-                  child: Container(
-                    width: 86,
-                    height: 86,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: color.withValues(alpha: 0.045),
-                    ),
-                  ),
-                ),
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(18, 6, 14, 6),
-                  child: Row(
-                    children: [
-                      Container(
-                        width: 58,
-                        height: 58,
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                            colors: [
-                              color.withValues(alpha: 0.20),
-                              color.withValues(alpha: 0.09),
-                            ],
-                          ),
-                          shape: BoxShape.circle,
-                          border: Border.all(
-                            color: color.withValues(alpha: 0.16),
-                          ),
-                        ),
-                        child: Icon(game.icon, color: color, size: 28),
-                      ),
-                      const SizedBox(width: 15),
-                      Expanded(
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              game.title,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                fontSize: 18,
-                                height: 1.15,
-                                fontWeight: FontWeight.w800,
-                                color: AppConst.cardTitleColor,
+                  padding: const EdgeInsets.all(10),
+                  child: LayoutBuilder(
+                    builder: (context, constraints) {
+                      final double imageSize = constraints.maxWidth / 3;
+                      return Row(
+                        children: [
+                          SizedBox(
+                            width: imageSize,
+                            child: AspectRatio(
+                              aspectRatio: 1,
+                              child: ClipRRect(
+                                borderRadius: BorderRadius.circular(18),
+                                child: Image.asset(
+                                  game.imageAsset,
+                                  fit: BoxFit.cover,
+                                ),
                               ),
                             ),
-                            const SizedBox(height: 3),
-                            SizedBox(
-                              height: descriptionHeight,
-                              child: Align(
-                                alignment: Alignment.centerLeft,
-                                child: Text(
-                                  game.description,
-                                  maxLines: descriptionMaxLines,
+                          ),
+                          const SizedBox(width: 14),
+                          Expanded(
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  game.title,
+                                  maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(
-                                    fontSize: 13,
-                                    height: 1.35,
-                                    color: Colors.blueGrey.shade700,
+                                  style: const TextStyle(
+                                    fontSize: 18,
+                                    height: 1.15,
+                                    fontWeight: FontWeight.w800,
+                                    color: AppConst.cardTitleColor,
                                   ),
                                 ),
-                              ),
-                            ),
-                            const SizedBox(height: 4),
-                            Row(
-                              children: [
-                                Icon(
-                                  Icons.emoji_events_rounded,
-                                  size: 16,
-                                  color: color,
-                                ),
-                                const SizedBox(width: 5),
-                                Expanded(
-                                  child: Text(
-                                    bestText,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: TextStyle(
-                                      fontSize: 12,
-                                      fontWeight: FontWeight.w700,
-                                      color: color,
+                                const SizedBox(height: 3),
+                                SizedBox(
+                                  height: descriptionHeight,
+                                  child: Align(
+                                    alignment: Alignment.centerLeft,
+                                    child: Text(
+                                      game.description,
+                                      maxLines: descriptionMaxLines,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                        fontSize: 13,
+                                        height: 1.35,
+                                        color: Colors.blueGrey.shade700,
+                                      ),
                                     ),
                                   ),
                                 ),
+                                const SizedBox(height: 4),
+                                Row(
+                                  children: [
+                                    Icon(
+                                      Icons.emoji_events_rounded,
+                                      size: 16,
+                                      color: color,
+                                    ),
+                                    const SizedBox(width: 5),
+                                    Expanded(
+                                      child: Text(
+                                        bestText,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: TextStyle(
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.w700,
+                                          color: color,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
                               ],
                             ),
-                          ],
-                        ),
-                      ),
-                    ],
+                          ),
+                        ],
+                      );
+                    },
                   ),
                 ),
               ],
