@@ -227,6 +227,7 @@ class _Game02ScreenState extends BaseGameState<Game02Screen> {
   }
 
   void _showFeedback(bool correct) {
+    if (!correct) vibrateForMistake();
     _timers.cancel('feedback');
 
     setState(() {

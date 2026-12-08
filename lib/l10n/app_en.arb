@@ -1,5 +1,10 @@
 {
   "@@locale": "en",
+  "settingsScreenTitle": "Settings",
+  "settingsBackgroundMusicTitle": "Background Music",
+  "settingsBackgroundMusicDescription": "Play background music during gameplay.",
+  "settingsVibrationTitle": "Vibration",
+  "settingsVibrationDescription": "Vibrate when you make a mistake during a game.",
   "homeScreenTapToStart": "Tap to Start!",
   "gameListScreenTitle": "Select a Game",
   "game01Title": "Floating Balloons",

@@ -9,6 +9,23 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get settingsScreenTitle => 'Settings';
+
+  @override
+  String get settingsBackgroundMusicTitle => 'Background Music';
+
+  @override
+  String get settingsBackgroundMusicDescription =>
+      'Play background music during gameplay.';
+
+  @override
+  String get settingsVibrationTitle => 'Vibration';
+
+  @override
+  String get settingsVibrationDescription =>
+      'Vibrate when you make a mistake during a game.';
+
+  @override
   String get homeScreenTapToStart => 'Tap to Start!';
 
   @override

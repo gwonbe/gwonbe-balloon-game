@@ -98,6 +98,36 @@ abstract class AppLocalizations {
     Locale('ko'),
   ];
 
+  /// No description provided for @settingsScreenTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get settingsScreenTitle;
+
+  /// No description provided for @settingsBackgroundMusicTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Background Music'**
+  String get settingsBackgroundMusicTitle;
+
+  /// No description provided for @settingsBackgroundMusicDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Play background music during gameplay.'**
+  String get settingsBackgroundMusicDescription;
+
+  /// No description provided for @settingsVibrationTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Vibration'**
+  String get settingsVibrationTitle;
+
+  /// No description provided for @settingsVibrationDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Vibrate when you make a mistake during a game.'**
+  String get settingsVibrationDescription;
+
   /// No description provided for @homeScreenTapToStart.
   ///
   /// In en, this message translates to:

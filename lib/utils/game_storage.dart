@@ -10,6 +10,18 @@ class GameStorage {
   static const String bestScoreGame02 = 'bestScoreGame02';
   static const String bestScoreGame03 = 'bestScoreGame03';
   static const String bestScoreGame04 = 'bestScoreGame04';
+  static const String settingBackgroundMusic = 'settingBackgroundMusic';
+  static const String settingVibration = 'settingVibration';
+
+  static Future<bool> getSetting(String key, {required bool defaultValue}) async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getBool(key) ?? defaultValue;
+  }
+
+  static Future<void> setSetting(String key, bool value) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(key, value);
+  }
 
   /// 최고 기록이 저장될 때마다 값이 바뀐다. 목록 화면이 이를 듣고 다시 읽는다.
   static final ValueNotifier<int> bestScoreChanged = ValueNotifier<int>(0);

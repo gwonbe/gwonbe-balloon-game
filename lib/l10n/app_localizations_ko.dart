@@ -9,6 +9,21 @@ class AppLocalizationsKo extends AppLocalizations {
   AppLocalizationsKo([String locale = 'ko']) : super(locale);
 
   @override
+  String get settingsScreenTitle => '설정';
+
+  @override
+  String get settingsBackgroundMusicTitle => '배경 음악';
+
+  @override
+  String get settingsBackgroundMusicDescription => '게임 플레이 중 배경 음악을 재생해요.';
+
+  @override
+  String get settingsVibrationTitle => '진동';
+
+  @override
+  String get settingsVibrationDescription => '게임 중 실수 발생 시 진동을 울려요.';
+
+  @override
   String get homeScreenTapToStart => '터치하세요!';
 
   @override

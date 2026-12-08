@@ -3,6 +3,7 @@ import 'package:pangteojyo/screens/game01_screen.dart';
 import 'package:pangteojyo/screens/game02_screen.dart';
 import 'package:pangteojyo/screens/game03_screen.dart';
 import 'package:pangteojyo/screens/game04_screen.dart';
+import 'package:pangteojyo/screens/settings_screen.dart';
 import 'package:pangteojyo/utils/app_const.dart';
 import 'package:pangteojyo/utils/game_storage.dart';
 import 'package:pangteojyo/widgets/app_version_text.dart';
@@ -130,6 +131,15 @@ class _GameListScreenState extends State<GameListScreen> {
         backgroundColor: AppConst.bgColor,
         surfaceTintColor: Colors.transparent,
         title: Text(l10n.gameListScreenTitle),
+        actions: [
+          IconButton(
+            tooltip: l10n.settingsScreenTitle,
+            icon: const Icon(Icons.settings_rounded),
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute(builder: (_) => const SettingsScreen()),
+            ),
+          ),
+        ],
       ),
       body: SafeArea(
         top: false,

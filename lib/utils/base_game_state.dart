@@ -10,6 +10,7 @@ import 'package:pangteojyo/utils/bgm_player.dart';
 import 'package:pangteojyo/utils/game_storage.dart';
 import 'package:pangteojyo/widgets/balloon_painter.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 // ════════════════════════════════════════════════════════════════
 // 게임 화면 공통 State
@@ -171,9 +172,22 @@ abstract class BaseGameState<T extends StatefulWidget> extends State<T> with Wid
 
   /// 홈 BGM을 끄고 게임 BGM 시작.
   /// 재생 중이면 무시되고, stopBgm()으로 멈춘 뒤라면 처음부터 재생된다.
-  void startBgm() {
+  Future<void> startBgm() async {
     AppBgm.home.stop();
-    _bgm.start();
+    if (await GameStorage.getSetting(GameStorage.settingBackgroundMusic, defaultValue: true)) {
+      await _bgm.start();
+    } else {
+      await _bgm.stop();
+    }
+  }
+
+  /// 진동 설정이 켜져 있을 때 실수 피드백을 전달한다.
+  Future<void> vibrateForMistake({int count = 1}) async {
+    if (!await GameStorage.getSetting(GameStorage.settingVibration, defaultValue: false)) return;
+    for (var i = 0; i < count; i++) {
+      await HapticFeedback.vibrate();
+      if (i + 1 < count) await Future<void>.delayed(const Duration(milliseconds: 100));
+    }
   }
 
   /// 게임 BGM 정지. 다음 startBgm()은 설정된 시작 위치에서 재생한다.

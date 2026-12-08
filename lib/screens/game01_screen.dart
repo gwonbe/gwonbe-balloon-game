@@ -467,6 +467,7 @@ class _Game01ScreenState extends BaseGameState<Game01Screen>
   }
 
   void _loseLives(int count) {
+    vibrateForMistake(count: count);
     setState(() {
       _lives = (_lives - count).clamp(0, kMaxMiss).toInt();
     });

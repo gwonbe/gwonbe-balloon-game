@@ -1,5 +1,10 @@
 {
   "@@locale": "ko",
+  "settingsScreenTitle": "설정",
+  "settingsBackgroundMusicTitle": "배경 음악",
+  "settingsBackgroundMusicDescription": "게임 플레이 중 배경 음악을 재생해요.",
+  "settingsVibrationTitle": "진동",
+  "settingsVibrationDescription": "게임 중 실수 발생 시 진동을 울려요.",
   "homeScreenTapToStart": "터치하세요!",
   "gameListScreenTitle": "게임 목록",
   "game01Title": "둥실둥실",
