@@ -8,9 +8,9 @@ import 'package:pangteojyo/utils/app_bgm.dart';
 import 'package:pangteojyo/utils/app_const.dart';
 import 'package:pangteojyo/utils/bgm_player.dart';
 import 'package:pangteojyo/utils/game_storage.dart';
+import 'package:pangteojyo/utils/vibration_feedback.dart';
 import 'package:pangteojyo/widgets/balloon_painter.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 // ════════════════════════════════════════════════════════════════
 // 게임 화면 공통 State
@@ -185,7 +185,7 @@ abstract class BaseGameState<T extends StatefulWidget> extends State<T> with Wid
   Future<void> vibrateForMistake({int count = 1}) async {
     if (!await GameStorage.getSetting(GameStorage.settingVibration, defaultValue: false)) return;
     for (var i = 0; i < count; i++) {
-      await HapticFeedback.vibrate();
+      await VibrationFeedback.vibrate(durationMs: 300);
       if (i + 1 < count) await Future<void>.delayed(const Duration(milliseconds: 100));
     }
   }

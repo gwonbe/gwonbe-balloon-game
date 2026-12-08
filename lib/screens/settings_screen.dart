@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:pangteojyo/l10n/app_localizations.dart';
 import 'package:pangteojyo/utils/app_const.dart';
 import 'package:pangteojyo/utils/game_storage.dart';
+import 'package:pangteojyo/utils/vibration_feedback.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
@@ -41,6 +42,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
       }
     });
     await GameStorage.setSetting(key, value);
+    if (!isMusic && value) {
+      await VibrationFeedback.vibrate(durationMs: 300);
+    }
   }
 
   @override
@@ -95,7 +99,7 @@ class _SettingTile extends StatelessWidget {
       subtitle: Padding(padding: const EdgeInsets.only(top: 5), child: Text(description)),
       value: value,
       onChanged: onChanged,
-      activeColor: AppConst.mainColor,
+      activeThumbColor: AppConst.mainColor,
     ),
   );
 }
