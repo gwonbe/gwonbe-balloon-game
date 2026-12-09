@@ -35,6 +35,7 @@ class MainActivity : FlutterActivity() {
                         vibrator.vibrate(
                             VibrationEffect.createWaveform(
                                 longArrayOf(0, durationMs, 100, durationMs),
+                                intArrayOf(0, VibrationEffect.DEFAULT_AMPLITUDE, 0, 0),
                                 -1,
                             ),
                         )
