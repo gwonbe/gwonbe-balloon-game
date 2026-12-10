@@ -160,7 +160,7 @@ class _GameListScreenState extends State<GameListScreen> {
                     constraints.maxWidth - 32,
                     MediaQuery.textScalerOf(context),
                     Directionality.of(context),
-                  );
+                  ) * (Localizations.localeOf(context).languageCode == 'en' ? 1.2 : 1.0);
                   return ListView.separated(
                     padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
                     itemCount: games.length,
