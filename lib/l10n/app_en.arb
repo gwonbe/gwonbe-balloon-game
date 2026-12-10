@@ -1,6 +1,8 @@
 {
   "@@locale": "en",
   "settingsScreenTitle": "Settings",
+  "settingsLanguageTitle": "Language",
+  "settingsSystemLanguage": "System Language",
   "settingsBackgroundMusicTitle": "Background Music",
   "settingsBackgroundMusicDescription": "Play background music during gameplay.",
   "settingsVibrationTitle": "Vibration",

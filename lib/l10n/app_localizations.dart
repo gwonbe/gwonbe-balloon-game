@@ -104,6 +104,18 @@ abstract class AppLocalizations {
   /// **'Settings'**
   String get settingsScreenTitle;
 
+  /// No description provided for @settingsLanguageTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get settingsLanguageTitle;
+
+  /// No description provided for @settingsSystemLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'System Language'**
+  String get settingsSystemLanguage;
+
   /// No description provided for @settingsBackgroundMusicTitle.
   ///
   /// In en, this message translates to:

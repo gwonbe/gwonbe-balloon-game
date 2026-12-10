@@ -12,6 +12,12 @@ class AppLocalizationsKo extends AppLocalizations {
   String get settingsScreenTitle => '설정';
 
   @override
+  String get settingsLanguageTitle => '언어';
+
+  @override
+  String get settingsSystemLanguage => '시스템 언어';
+
+  @override
   String get settingsBackgroundMusicTitle => '배경 음악';
 
   @override

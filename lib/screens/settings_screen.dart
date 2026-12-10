@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:pangteojyo/l10n/app_localizations.dart';
+import 'package:pangteojyo/utils/app_language.dart';
 import 'package:pangteojyo/utils/app_const.dart';
 import 'package:pangteojyo/utils/game_storage.dart';
 import 'package:pangteojyo/utils/vibration_feedback.dart';
@@ -14,6 +15,7 @@ class SettingsScreen extends StatefulWidget {
 class _SettingsScreenState extends State<SettingsScreen> {
   bool _backgroundMusic = true;
   bool _vibration = false;
+  int _language = 0;
 
   @override
   void initState() {
@@ -22,15 +24,21 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   Future<void> _loadSettings() async {
-    final values = await Future.wait([
-      GameStorage.getSetting(GameStorage.settingBackgroundMusic, defaultValue: true),
-      GameStorage.getSetting(GameStorage.settingVibration, defaultValue: false),
-    ]);
+    final music = await GameStorage.getSetting(GameStorage.settingBackgroundMusic, defaultValue: true);
+    final vibration = await GameStorage.getSetting(GameStorage.settingVibration, defaultValue: false);
+    final language = await GameStorage.getLanguage();
     if (!mounted) return;
     setState(() {
-      _backgroundMusic = values[0];
-      _vibration = values[1];
+      _backgroundMusic = music;
+      _vibration = vibration;
+      _language = language;
     });
+  }
+
+  Future<void> _setLanguage(int value) async {
+    setState(() => _language = value);
+    appLanguageMode.value = value;
+    await GameStorage.setLanguage(value);
   }
 
   Future<void> _setValue(String key, bool value, {required bool isMusic}) async {
@@ -62,6 +70,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
+            _LanguageTile(
+              title: l10n.settingsLanguageTitle,
+              value: _language,
+              systemLanguage: l10n.settingsSystemLanguage,
+              onChanged: _setLanguage,
+            ),
+            const SizedBox(height: 12),
             _SettingTile(
               title: l10n.settingsBackgroundMusicTitle,
               description: l10n.settingsBackgroundMusicDescription,
@@ -80,6 +95,40 @@ class _SettingsScreenState extends State<SettingsScreen> {
       ),
     );
   }
+}
+
+class _LanguageTile extends StatelessWidget {
+  const _LanguageTile({required this.title, required this.value, required this.systemLanguage, required this.onChanged});
+  final String title;
+  final int value;
+  final String systemLanguage;
+  final ValueChanged<int> onChanged;
+
+  @override
+  Widget build(BuildContext context) => Card(
+    color: Colors.white,
+    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+    child: Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+      child: Row(
+        children: [
+          Expanded(child: Text(title, style: const TextStyle(fontWeight: FontWeight.w800))),
+          DropdownButton<int>(
+            value: value,
+            underline: const SizedBox.shrink(),
+            items: [
+              DropdownMenuItem(value: 0, child: Text(systemLanguage)),
+              const DropdownMenuItem(value: 1, child: Text('English')),
+              const DropdownMenuItem(value: 2, child: Text('한국어')),
+            ],
+            onChanged: (selected) {
+              if (selected != null) onChanged(selected);
+            },
+          ),
+        ],
+      ),
+    ),
+  );
 }
 
 class _SettingTile extends StatelessWidget {

@@ -1,6 +1,8 @@
 {
   "@@locale": "ko",
   "settingsScreenTitle": "설정",
+  "settingsLanguageTitle": "언어",
+  "settingsSystemLanguage": "시스템 언어",
   "settingsBackgroundMusicTitle": "배경 음악",
   "settingsBackgroundMusicDescription": "게임 플레이 중 배경 음악을 재생해요.",
   "settingsVibrationTitle": "진동",

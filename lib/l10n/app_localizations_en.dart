@@ -12,6 +12,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsScreenTitle => 'Settings';
 
   @override
+  String get settingsLanguageTitle => 'Language';
+
+  @override
+  String get settingsSystemLanguage => 'System Language';
+
+  @override
   String get settingsBackgroundMusicTitle => 'Background Music';
 
   @override

@@ -12,6 +12,18 @@ class GameStorage {
   static const String bestScoreGame04 = 'bestScoreGame04';
   static const String settingBackgroundMusic = 'settingBackgroundMusic';
   static const String settingVibration = 'settingVibration';
+  static const String settingLanguage = 'settingLanguage';
+
+  static Future<int> getLanguage() async {
+    final prefs = await SharedPreferences.getInstance();
+    final value = prefs.getInt(settingLanguage) ?? 0;
+    return value >= 0 && value <= 2 ? value : 0;
+  }
+
+  static Future<void> setLanguage(int value) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setInt(settingLanguage, value);
+  }
 
   static Future<bool> getSetting(String key, {required bool defaultValue}) async {
     final prefs = await SharedPreferences.getInstance();
