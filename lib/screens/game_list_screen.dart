@@ -78,52 +78,55 @@ class _GameListScreenState extends State<GameListScreen> {
     });
   }
 
-  List<GameItem> _buildGames(AppLocalizations l10n) {
+  List<GameItem> _buildGames(AppLocalizations l10n, {bool game01 = true, bool game02 = true, bool game03 = true, bool game04 = true}) {
     return [
-      GameItem(
-        title: l10n.game01Title,
-        description: l10n.game01Description,
-        imageAsset: 'assets/game_item/game_item_01.png',
-        color: AppConst.game01Color,
-        builder: (context) => const Game01Screen(),
-        bestScoreKey: GameStorage.bestScoreGame01,
-        bestTextBuilder: l10n.game01BestScore,
-      ),
-      GameItem(
-        title: l10n.game02Title,
-        description: l10n.game02Description,
-        imageAsset: 'assets/game_item/game_item_02.png',
-        color: AppConst.game02Color,
-        builder: (context) => const Game02Screen(),
-        bestScoreKey: GameStorage.bestScoreGame02,
-        bestTextBuilder: (best) => l10n.game02BestScore(best),
-      ),
-      GameItem(
-        title: l10n.game03Title,
-        description: l10n.game03Description,
-        imageAsset: 'assets/game_item/game_item_03.png',
-        color: AppConst.game03Color,
-        builder: (context) => const Game03Screen(),
-        bestScoreKey: GameStorage.bestScoreGame03,
-        bestTextBuilder: (best) => l10n.game03BestScore(best),
-      ),
-      GameItem(
-        title: l10n.game04Title,
-        description: l10n.game04Description,
-        imageAsset: 'assets/game_item/game_item_04.png',
-        color: AppConst.game04Color,
-        builder: (context) => const Game04Screen(),
-        bestScoreKey: GameStorage.bestScoreGame04,
-        bestTextBuilder: (best) =>
-            l10n.game04BestTime((best / 1000).toStringAsFixed(2)),
-      ),
+      if (game01)
+        GameItem(
+          title: l10n.game01Title,
+          description: l10n.game01Description,
+          imageAsset: 'assets/game_item/game_item_01.png',
+          color: AppConst.game01Color,
+          builder: (context) => const Game01Screen(),
+          bestScoreKey: GameStorage.bestScoreGame01,
+          bestTextBuilder: l10n.game01BestScore,
+        ),
+      if (game02)
+        GameItem(
+          title: l10n.game02Title,
+          description: l10n.game02Description,
+          imageAsset: 'assets/game_item/game_item_02.png',
+          color: AppConst.game02Color,
+          builder: (context) => const Game02Screen(),
+          bestScoreKey: GameStorage.bestScoreGame02,
+          bestTextBuilder: (best) => l10n.game02BestScore(best),
+        ),
+      if (game03)
+        GameItem(
+          title: l10n.game03Title,
+          description: l10n.game03Description,
+          imageAsset: 'assets/game_item/game_item_03.png',
+          color: AppConst.game03Color,
+          builder: (context) => const Game03Screen(),
+          bestScoreKey: GameStorage.bestScoreGame03,
+          bestTextBuilder: (best) => l10n.game03BestScore(best),
+        ),
+      if (game04)
+        GameItem(
+          title: l10n.game04Title,
+          description: l10n.game04Description,
+          imageAsset: 'assets/game_item/game_item_04.png',
+          color: AppConst.game04Color,
+          builder: (context) => const Game04Screen(),
+          bestScoreKey: GameStorage.bestScoreGame04,
+          bestTextBuilder: (best) => l10n.game04BestTime((best / 1000).toStringAsFixed(2)),
+        ),
     ];
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final List<GameItem> games = _buildGames(l10n);
+    final List<GameItem> games = _buildGames(l10n, game01: true, game02: true, game03: false, game04: true);
 
     return Scaffold(
       backgroundColor: AppConst.bgColor,
