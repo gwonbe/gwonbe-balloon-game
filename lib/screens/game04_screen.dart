@@ -182,8 +182,7 @@ class _Game04ScreenState extends BaseGameState<Game04Screen> {
     unawaited(saveBestScore());
   }
 
-  String _formatTime(int milliseconds) =>
-      (milliseconds / 1000).toStringAsFixed(2);
+  String _formatTime(int milliseconds) => (milliseconds / 1000).toStringAsFixed(2);
 
   Widget _buildRuleBoard(_TargetRule rule) {
     return Container(
@@ -235,30 +234,15 @@ class _Game04ScreenState extends BaseGameState<Game04Screen> {
   Widget _buildBalloonBox() {
     return LayoutBuilder(
       builder: (context, constraints) {
-        final double maxLeft = max(
-          0.0,
-          constraints.maxWidth - _kBalloonSize,
-        ).toDouble();
-        final double maxTop = max(
-          0.0,
-          constraints.maxHeight - _kBalloonHeight,
-        ).toDouble();
+        final double maxLeft = max(0.0, constraints.maxWidth - _kBalloonSize).toDouble();
+        final double maxTop = max(0.0, constraints.maxHeight - _kBalloonHeight).toDouble();
 
         return Container(
           decoration: BoxDecoration(
             color: Colors.white.withValues(alpha: 0.40),
             borderRadius: BorderRadius.circular(28),
-            border: Border.all(
-              color: Colors.white.withValues(alpha: 0.9),
-              width: 3,
-            ),
-            boxShadow: const [
-              BoxShadow(
-                color: Color(0x22000000),
-                blurRadius: 12,
-                offset: Offset(0, 5),
-              ),
-            ],
+            border: Border.all(color: Colors.white.withValues(alpha: 0.9), width: 3),
+            boxShadow: const [BoxShadow(color: Color(0x22000000), blurRadius: 12, offset: Offset(0, 5))],
           ),
           child: ClipRRect(
             borderRadius: BorderRadius.circular(25),
@@ -280,12 +264,7 @@ class _Game04ScreenState extends BaseGameState<Game04Screen> {
                           child: AnimatedOpacity(
                             opacity: balloon.popped ? 0 : 1,
                             duration: const Duration(milliseconds: 140),
-                            child: LabeledBalloon(
-                              size: _kBalloonSize,
-                              color: balloon.color,
-                              label: '',
-                              withShadow: true,
-                            ),
+                            child: LabeledBalloon(size: _kBalloonSize, color: balloon.color, label: '', withShadow: true),
                           ),
                         ),
                       ),
@@ -317,11 +296,8 @@ class _Game04ScreenState extends BaseGameState<Game04Screen> {
   Widget build(BuildContext context) {
     l10n = AppLocalizations.of(context)!;
     final bool showBoard = _status == _GameStatus.playing && !isPaused;
-    final _TargetRule? currentRule = _status == _GameStatus.playing
-        ? _rules[_poppedCount ~/ _kBalloonBatchSize]
-        : null;
-    final double counterTextScale =
-        MediaQuery.textScalerOf(context).scale(18) / 18;
+    final _TargetRule? currentRule = _status == _GameStatus.playing ? _rules[_poppedCount ~/ _kBalloonBatchSize] : null;
+    final double counterTextScale = MediaQuery.textScalerOf(context).scale(18) / 18;
 
     return withSystemBackPause(
       Scaffold(
@@ -336,7 +312,7 @@ class _Game04ScreenState extends BaseGameState<Game04Screen> {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           buildPauseButton(),
-                          const SizedBox(width: 30),
+                          const SizedBox(width: 20),
                           SizedBox(
                             width: 104,
                             child: FittedBox(
@@ -345,18 +321,14 @@ class _Game04ScreenState extends BaseGameState<Game04Screen> {
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
                                   SizedBox(
-                                    width: 36 * counterTextScale,
+                                    width: 34 * counterTextScale,
                                     child: Align(
                                       alignment: Alignment.centerRight,
                                       child: Text(
                                         '$_poppedCount',
                                         softWrap: false,
                                         maxLines: 1,
-                                        style: const TextStyle(
-                                          fontSize: 18,
-                                          fontWeight: FontWeight.bold,
-                                          color: AppConst.infoChipValue,
-                                        ),
+                                        style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: AppConst.infoChipValue),
                                       ),
                                     ),
                                   ),
@@ -367,25 +339,16 @@ class _Game04ScreenState extends BaseGameState<Game04Screen> {
                                       '/',
                                       softWrap: false,
                                       maxLines: 1,
-                                      style: TextStyle(
-                                        fontSize: 18,
-                                        fontWeight: FontWeight.bold,
-                                        color: AppConst.infoChipValue,
-                                      ),
+                                      style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: AppConst.infoChipValue),
                                     ),
                                   ),
-                                  SizedBox(width: 5 * counterTextScale),
                                   SizedBox(
                                     width: 34 * counterTextScale,
                                     child: const Text(
                                       '100',
                                       softWrap: false,
                                       maxLines: 1,
-                                      style: TextStyle(
-                                        fontSize: 18,
-                                        fontWeight: FontWeight.bold,
-                                        color: AppConst.infoChipValue,
-                                      ),
+                                      style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: AppConst.infoChipValue),
                                     ),
                                   ),
                                 ],
@@ -401,9 +364,7 @@ class _Game04ScreenState extends BaseGameState<Game04Screen> {
                         color: AppConst.game02Color,
                         faceColor: null,
                       ),
-                      bottom: showBoard && currentRule != null
-                          ? _buildRuleBoard(currentRule)
-                          : null,
+                      bottom: showBoard && currentRule != null ? _buildRuleBoard(currentRule) : null,
                       leftWidth: 178,
                     ),
                     if (showBoard)
