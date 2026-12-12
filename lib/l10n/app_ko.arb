@@ -133,8 +133,17 @@
   "game04ScreenStartMessage": "색상 미션에 맞춰 풍선 100개를 최대한 빠르게 터뜨리세요!\n10개를 터뜨릴 때마다 목표 색상이 바뀝니다.",
   "game04ScreenStartButton": "게임 시작",
   "game04ScreenCompleteTitle": "스피드 챌린지 완료!",
-  "game04ScreenCompleteMessage": "걸린 시간: {time}초",
+  "game04ScreenCompleteMessage": "걸린 시간: {time}",
   "@game04ScreenCompleteMessage": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "game04ScreenTimeoutTitle": "시간 초과!",
+  "game04ScreenTimeoutMessage": "타임아웃: {time}",
+  "@game04ScreenTimeoutMessage": {
     "placeholders": {
       "time": {
         "type": "String"

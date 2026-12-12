@@ -503,8 +503,20 @@ abstract class AppLocalizations {
   /// No description provided for @game04ScreenCompleteMessage.
   ///
   /// In en, this message translates to:
-  /// **'Time: {time}s'**
+  /// **'Time: {time}'**
   String game04ScreenCompleteMessage(String time);
+
+  /// No description provided for @game04ScreenTimeoutTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Time\'s Up!'**
+  String get game04ScreenTimeoutTitle;
+
+  /// No description provided for @game04ScreenTimeoutMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Timeout: {time}'**
+  String game04ScreenTimeoutMessage(String time);
 
   /// No description provided for @game04ScreenRuleChangeFeedback.
   ///

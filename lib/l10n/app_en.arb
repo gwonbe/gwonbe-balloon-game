@@ -133,8 +133,17 @@
   "game04ScreenStartMessage": "Complete the color mission by popping all 100 balloons as fast as you can!\nThe target color changes every 10 balloons.",
   "game04ScreenStartButton": "Start Game",
   "game04ScreenCompleteTitle": "Speed Challenge Complete!",
-  "game04ScreenCompleteMessage": "Time: {time}s",
+  "game04ScreenCompleteMessage": "Time: {time}",
   "@game04ScreenCompleteMessage": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "game04ScreenTimeoutTitle": "Time's Up!",
+  "game04ScreenTimeoutMessage": "Timeout: {time}",
+  "@game04ScreenTimeoutMessage": {
     "placeholders": {
       "time": {
         "type": "String"

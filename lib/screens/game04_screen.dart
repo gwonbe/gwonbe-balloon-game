@@ -6,8 +6,8 @@ import 'package:pangteojyo/utils/app_const.dart';
 import 'package:pangteojyo/utils/base_game_state.dart';
 import 'package:pangteojyo/utils/game_storage.dart';
 import 'package:pangteojyo/utils/game_timer_group.dart';
-import 'package:pangteojyo/widgets/stopwatch_timer.dart';
 import 'package:flutter/material.dart';
+import 'package:pangteojyo/utils/util.dart';
 
 class Game04Screen extends StatefulWidget {
   const Game04Screen({super.key});
@@ -17,6 +17,7 @@ class Game04Screen extends StatefulWidget {
 }
 
 const int _kBalloonCount = 100;
+const int _kGameTimeLimitMilliseconds = 15 * 60 * 1000; // 15분
 const int _kBalloonBatchSize = 10;
 const double _kBalloonSize = 74;
 const double _kBalloonHeight = _kBalloonSize * 1.3;
@@ -61,6 +62,7 @@ class _Game04ScreenState extends BaseGameState<Game04Screen> {
   int _elapsedMilliseconds = 0;
   String? _feedbackText;
   bool _bestSaveTriggered = false;
+  bool _timedOut = false;
 
   @override
   bool get isPlaying => _status == _GameStatus.playing;
@@ -83,6 +85,10 @@ class _Game04ScreenState extends BaseGameState<Game04Screen> {
     _timers.periodic('game-clock', _kClockRefresh, () {
       if (_status != _GameStatus.playing || isPaused) return;
       final int elapsed = _stopwatch.elapsedMilliseconds;
+      if (elapsed >= _kGameTimeLimitMilliseconds) {
+        _finishGame(timedOut: true);
+        return;
+      }
       if (elapsed ~/ 50 != _elapsedMilliseconds ~/ 50) {
         setState(() => _elapsedMilliseconds = elapsed);
       }
@@ -100,6 +106,7 @@ class _Game04ScreenState extends BaseGameState<Game04Screen> {
     cancelAllTimers();
     _stopwatch.reset();
     _bestSaveTriggered = false;
+    _timedOut = false;
     _createGame();
 
     setState(() {
@@ -173,16 +180,17 @@ class _Game04ScreenState extends BaseGameState<Game04Screen> {
     super.dispose();
   }
 
-  void _finishGame() {
+  void _finishGame({bool timedOut = false}) {
     cancelAllTimers();
     _elapsedMilliseconds = _stopwatch.elapsedMilliseconds;
+    _timedOut = timedOut;
     stopBgm();
     setState(() => _status = _GameStatus.complete);
     unawaited(registerGameCompletion());
     unawaited(saveBestScore());
   }
 
-  String _formatTime(int milliseconds) => (milliseconds / 1000).toStringAsFixed(2);
+  String _formatTime(int milliseconds) => Util.formatElapsedTime(milliseconds);
 
   Widget _buildRuleBoard(_TargetRule rule) {
     return Container(
@@ -280,10 +288,12 @@ class _Game04ScreenState extends BaseGameState<Game04Screen> {
 
   Widget _buildCompleteOverlay() {
     return buildDialogCard(
-      title: l10n.game04ScreenCompleteTitle,
-      message: l10n.game04ScreenCompleteMessage(
-        _formatTime(_elapsedMilliseconds),
-      ),
+      title: _timedOut
+          ? l10n.game04ScreenTimeoutTitle
+          : l10n.game04ScreenCompleteTitle,
+      message: _timedOut
+          ? l10n.game04ScreenTimeoutMessage(_formatTime(_elapsedMilliseconds))
+          : l10n.game04ScreenCompleteMessage(_formatTime(_elapsedMilliseconds)),
       primaryLabel: l10n.baseGameStateNewGameButton,
       onPrimaryAction: _startGame,
       secondaryLabel: l10n.baseGameStateListButton,
@@ -358,14 +368,24 @@ class _Game04ScreenState extends BaseGameState<Game04Screen> {
                         ],
                       ),
                       center: const SizedBox.shrink(),
-                      trailing: StopwatchTimer(
-                        value: _formatTime(_elapsedMilliseconds),
-                        size: 56,
-                        color: AppConst.game02Color,
-                        faceColor: null,
+                      trailing: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerRight,
+                        child: Text(
+                          _formatTime(_elapsedMilliseconds),
+                          maxLines: 1,
+                          softWrap: false,
+                          textAlign: TextAlign.right,
+                          style: const TextStyle(
+                            color: AppConst.game02Color,
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
                       ),
                       bottom: showBoard && currentRule != null ? _buildRuleBoard(currentRule) : null,
                       leftWidth: 178,
+                      rightWidth: 130,
                     ),
                     if (showBoard)
                       Expanded(

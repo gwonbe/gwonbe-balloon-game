@@ -6,6 +6,7 @@ import 'package:pangteojyo/screens/game04_screen.dart';
 import 'package:pangteojyo/screens/settings_screen.dart';
 import 'package:pangteojyo/utils/app_const.dart';
 import 'package:pangteojyo/utils/game_storage.dart';
+import 'package:pangteojyo/utils/util.dart';
 import 'package:pangteojyo/widgets/app_version_text.dart';
 import 'package:flutter/material.dart';
 
@@ -118,7 +119,7 @@ class _GameListScreenState extends State<GameListScreen> {
           color: AppConst.game04Color,
           builder: (context) => const Game04Screen(),
           bestScoreKey: GameStorage.bestScoreGame04,
-          bestTextBuilder: (best) => l10n.game04BestTime((best / 1000).toStringAsFixed(2)),
+          bestTextBuilder: (best) => Util.formatElapsedTime(best),
         ),
     ];
   }
@@ -163,12 +164,11 @@ class _GameListScreenState extends State<GameListScreen> {
                     constraints.maxWidth - 32,
                     MediaQuery.textScalerOf(context),
                     Directionality.of(context),
-                  ) * (Localizations.localeOf(context).languageCode == 'en' ? 1.2 : 1.0);
+                  ) * (Localizations.localeOf(context).languageCode == 'en' ? 1.21 : 1.19);
                   return ListView.separated(
                     padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
                     itemCount: games.length,
-                    separatorBuilder: (context, index) =>
-                        const SizedBox(height: 12),
+                    separatorBuilder: (context, index) => const SizedBox(height: 12),
                     itemBuilder: (context, index) {
                       final game = games[index];
                       return _GameCard(
@@ -176,9 +176,7 @@ class _GameListScreenState extends State<GameListScreen> {
                         bestText: bestTexts[index],
                         height: cardHeight,
                         onTap: () {
-                          Navigator.of(
-                            context,
-                          ).push(MaterialPageRoute(builder: game.builder));
+                          Navigator.of(context).push(MaterialPageRoute(builder: game.builder));
                         },
                       );
                     },
@@ -325,13 +323,7 @@ class _GameCard extends StatelessWidget {
   }
 }
 
-double _sharedCardHeight(
-  List<GameItem> games,
-  List<String> bestTexts,
-  double cardWidth,
-  TextScaler textScaler,
-  TextDirection textDirection,
-) {
+double _sharedCardHeight(List<GameItem> games, List<String> bestTexts, double cardWidth, TextScaler textScaler, TextDirection textDirection) {
   final double imageSize = (cardWidth - 20) / 3;
   final double textWidth = cardWidth - 20 - imageSize - 14;
   double tallestText = 0;
@@ -362,12 +354,7 @@ double _sharedCardHeight(
       const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
       textWidth - 21,
     );
-    final contentHeight =
-        titleHeight +
-        7 +
-        descriptionHeight +
-        4 +
-        recordHeight.clamp(16, double.infinity).toDouble();
+    final contentHeight = titleHeight + 7 + descriptionHeight + 4 + recordHeight.clamp(16, double.infinity).toDouble();
     if (contentHeight > tallestText) tallestText = contentHeight;
   }
 

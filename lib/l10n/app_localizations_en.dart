@@ -237,7 +237,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String game04ScreenCompleteMessage(String time) {
-    return 'Time: ${time}s';
+    return 'Time: $time';
+  }
+
+  @override
+  String get game04ScreenTimeoutTitle => 'Time\'s Up!';
+
+  @override
+  String game04ScreenTimeoutMessage(String time) {
+    return 'Timeout: $time';
   }
 
   @override

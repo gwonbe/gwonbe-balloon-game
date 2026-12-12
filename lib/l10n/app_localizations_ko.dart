@@ -230,7 +230,15 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String game04ScreenCompleteMessage(String time) {
-    return '걸린 시간: $time초';
+    return '걸린 시간: $time';
+  }
+
+  @override
+  String get game04ScreenTimeoutTitle => '시간 초과!';
+
+  @override
+  String game04ScreenTimeoutMessage(String time) {
+    return '타임아웃: $time';
   }
 
   @override
