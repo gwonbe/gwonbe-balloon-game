@@ -30,6 +30,75 @@ class AppLocalizationsKo extends AppLocalizations {
   String get settingsVibrationDescription => '게임 중 실수 발생 시 진동을 울려요.';
 
   @override
+  String get settingsBalloonEffectTitle => '풍선 효과';
+
+  @override
+  String get settingsBalloonEffectDescription => '풍선이 터질 때 효과를 재생해요.';
+
+  @override
+  String get balloonEffectSettingsTitle => '풍선 효과 설정';
+
+  @override
+  String get balloonEffectTypeTitle => '효과 종류';
+
+  @override
+  String get balloonEffectConfetti => '컨페티';
+
+  @override
+  String get balloonEffectAnimal => '동물';
+
+  @override
+  String get balloonEffectConfettiMode => '컨페티 종류';
+
+  @override
+  String get balloonEffectSingle => '단일 색상';
+
+  @override
+  String get balloonEffectMix => '색상 믹스';
+
+  @override
+  String get balloonEffectRainbow => '무지개';
+
+  @override
+  String get balloonEffectColor => '색상';
+
+  @override
+  String get balloonEffectColor1 => '색상 1';
+
+  @override
+  String get balloonEffectColor2 => '색상 2';
+
+  @override
+  String get balloonEffectAnimalSpecies => '동물 종류';
+
+  @override
+  String get balloonEffectBear => '곰돌이';
+
+  @override
+  String get balloonEffectRabbit => '토끼';
+
+  @override
+  String get balloonEffectCat => '고양이';
+
+  @override
+  String get balloonEffectSize => '크기';
+
+  @override
+  String get balloonEffectSave => '저장';
+
+  @override
+  String get balloonEffectUnsavedTitle => '저장하시겠습니까?';
+
+  @override
+  String get balloonEffectUnsavedMessage => '변경한 풍선 효과 설정을 저장할까요?';
+
+  @override
+  String get balloonEffectKeepEditing => '계속 편집';
+
+  @override
+  String get balloonEffectDiscard => '저장 안 함';
+
+  @override
   String get homeScreenTapToStart => '터치하세요!';
 
   @override
@@ -219,8 +288,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get game04ScreenColorRule => '이 색 풍선을 터뜨려요';
 
   @override
-  String get game04ScreenStartMessage =>
-      '색상 미션에 맞춰 풍선 100개를 최대한 빠르게 터뜨리세요!\n10개를 터뜨릴 때마다 목표 색상이 바뀝니다.';
+  String get game04ScreenStartMessage => '색상 미션에 맞춰 풍선 100개를 최대한 빠르게 터뜨리세요!\n10개를 터뜨릴 때마다 목표 색상이 바뀝니다.';
 
   @override
   String get game04ScreenStartButton => '게임 시작';

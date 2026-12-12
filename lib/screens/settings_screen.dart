@@ -4,6 +4,7 @@ import 'package:pangteojyo/utils/app_language.dart';
 import 'package:pangteojyo/utils/app_const.dart';
 import 'package:pangteojyo/utils/game_storage.dart';
 import 'package:pangteojyo/utils/vibration_feedback.dart';
+import 'package:pangteojyo/screens/balloon_effect_settings_screen.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
@@ -15,6 +16,7 @@ class SettingsScreen extends StatefulWidget {
 class _SettingsScreenState extends State<SettingsScreen> {
   bool _backgroundMusic = true;
   bool _vibration = false;
+  bool _balloonEffect = false;
   int _language = 0;
 
   @override
@@ -24,13 +26,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   Future<void> _loadSettings() async {
-    final music = await GameStorage.getSetting(GameStorage.settingBackgroundMusic, defaultValue: true);
-    final vibration = await GameStorage.getSetting(GameStorage.settingVibration, defaultValue: false);
+    final music = await GameStorage.getBool(GameStorage.settingBackgroundMusic, defaultValue: true);
+    final vibration = await GameStorage.getBool(GameStorage.settingVibration, defaultValue: false);
+    final balloonEffect = await GameStorage.getBool(GameStorage.settingBalloonEffect, defaultValue: false);
     final language = await GameStorage.getLanguage();
     if (!mounted) return;
     setState(() {
       _backgroundMusic = music;
       _vibration = vibration;
+      _balloonEffect = balloonEffect;
       _language = language;
     });
   }
@@ -45,12 +49,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
     setState(() {
       if (isMusic) {
         _backgroundMusic = value;
-      } else {
+      } else if (key == GameStorage.settingVibration) {
         _vibration = value;
+      } else {
+        _balloonEffect = value;
       }
     });
-    await GameStorage.setSetting(key, value);
-    if (!isMusic && value) {
+    await GameStorage.setBool(key, value);
+    if (key == GameStorage.settingVibration && value) {
       await VibrationFeedback.vibrate(durationMs: 300);
     }
   }
@@ -83,6 +89,27 @@ class _SettingsScreenState extends State<SettingsScreen> {
               value: _backgroundMusic,
               onChanged: (value) => _setValue(GameStorage.settingBackgroundMusic, value, isMusic: true),
             ),
+            const SizedBox(height: 12),
+            _SettingTile(
+              title: l10n.settingsBalloonEffectTitle,
+              description: l10n.settingsBalloonEffectDescription,
+              value: _balloonEffect,
+              onChanged: (value) => _setValue(GameStorage.settingBalloonEffect, value, isMusic: false),
+            ),
+            if (_balloonEffect) ...[
+              const SizedBox(height: 8),
+              Card(
+                color: Colors.white,
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                child: ListTile(
+                  title: Text(l10n.balloonEffectSettingsTitle, style: const TextStyle(fontWeight: FontWeight.w800)),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute(builder: (_) => const BalloonEffectSettingsScreen()),
+                  ),
+                ),
+              ),
+            ],
             const SizedBox(height: 12),
             _SettingTile(
               title: l10n.settingsVibrationTitle,

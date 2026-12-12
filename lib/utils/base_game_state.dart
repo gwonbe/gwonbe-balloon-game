@@ -174,7 +174,7 @@ abstract class BaseGameState<T extends StatefulWidget> extends State<T> with Wid
   /// 재생 중이면 무시되고, stopBgm()으로 멈춘 뒤라면 처음부터 재생된다.
   Future<void> startBgm() async {
     AppBgm.home.stop();
-    if (await GameStorage.getSetting(GameStorage.settingBackgroundMusic, defaultValue: true)) {
+    if (await GameStorage.getBool(GameStorage.settingBackgroundMusic, defaultValue: true)) {
       await _bgm.start();
     } else {
       await _bgm.stop();
@@ -183,7 +183,7 @@ abstract class BaseGameState<T extends StatefulWidget> extends State<T> with Wid
 
   /// 진동 설정이 켜져 있을 때 실수 피드백을 전달한다.
   Future<void> vibrateForMistake({int count = 1}) async {
-    if (!await GameStorage.getSetting(GameStorage.settingVibration, defaultValue: false)) return;
+    if (!await GameStorage.getBool(GameStorage.settingVibration, defaultValue: false)) return;
     for (var i = 0; i < count; i++) {
       await VibrationFeedback.vibrate(durationMs: 300);
       if (i + 1 < count) await Future<void>.delayed(const Duration(milliseconds: 100));

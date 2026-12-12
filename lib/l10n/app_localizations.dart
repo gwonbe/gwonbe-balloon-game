@@ -140,6 +140,144 @@ abstract class AppLocalizations {
   /// **'Vibrate when you make a mistake during a game.'**
   String get settingsVibrationDescription;
 
+  /// No description provided for @settingsBalloonEffectTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Balloon effects'**
+  String get settingsBalloonEffectTitle;
+
+  /// No description provided for @settingsBalloonEffectDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Play an effect when a balloon pops.'**
+  String get settingsBalloonEffectDescription;
+
+  /// No description provided for @balloonEffectSettingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Balloon effect settings'**
+  String get balloonEffectSettingsTitle;
+
+  /// No description provided for @balloonEffectTypeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Effect type'**
+  String get balloonEffectTypeTitle;
+
+  /// No description provided for @balloonEffectConfetti.
+  ///
+  /// In en, this message translates to:
+  /// **'Confetti'**
+  String get balloonEffectConfetti;
+
+  /// No description provided for @balloonEffectAnimal.
+  ///
+  /// In en, this message translates to:
+  /// **'Animal'**
+  String get balloonEffectAnimal;
+
+  /// No description provided for @balloonEffectConfettiMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Confetti style'**
+  String get balloonEffectConfettiMode;
+
+  /// No description provided for @balloonEffectSingle.
+  ///
+  /// In en, this message translates to:
+  /// **'Single color'**
+  String get balloonEffectSingle;
+
+  /// No description provided for @balloonEffectMix.
+  ///
+  /// In en, this message translates to:
+  /// **'Color mix'**
+  String get balloonEffectMix;
+
+  /// No description provided for @balloonEffectRainbow.
+  ///
+  /// In en, this message translates to:
+  /// **'Rainbow'**
+  String get balloonEffectRainbow;
+
+  /// No description provided for @balloonEffectColor.
+  ///
+  /// In en, this message translates to:
+  /// **'Color'**
+  String get balloonEffectColor;
+
+  /// No description provided for @balloonEffectColor1.
+  ///
+  /// In en, this message translates to:
+  /// **'Color 1'**
+  String get balloonEffectColor1;
+
+  /// No description provided for @balloonEffectColor2.
+  ///
+  /// In en, this message translates to:
+  /// **'Color 2'**
+  String get balloonEffectColor2;
+
+  /// No description provided for @balloonEffectAnimalSpecies.
+  ///
+  /// In en, this message translates to:
+  /// **'Animal'**
+  String get balloonEffectAnimalSpecies;
+
+  /// No description provided for @balloonEffectBear.
+  ///
+  /// In en, this message translates to:
+  /// **'Bear'**
+  String get balloonEffectBear;
+
+  /// No description provided for @balloonEffectRabbit.
+  ///
+  /// In en, this message translates to:
+  /// **'Rabbit'**
+  String get balloonEffectRabbit;
+
+  /// No description provided for @balloonEffectCat.
+  ///
+  /// In en, this message translates to:
+  /// **'Cat'**
+  String get balloonEffectCat;
+
+  /// No description provided for @balloonEffectSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Size'**
+  String get balloonEffectSize;
+
+  /// No description provided for @balloonEffectSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get balloonEffectSave;
+
+  /// No description provided for @balloonEffectUnsavedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Save changes?'**
+  String get balloonEffectUnsavedTitle;
+
+  /// No description provided for @balloonEffectUnsavedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Would you like to save your balloon effect changes?'**
+  String get balloonEffectUnsavedMessage;
+
+  /// No description provided for @balloonEffectKeepEditing.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep editing'**
+  String get balloonEffectKeepEditing;
+
+  /// No description provided for @balloonEffectDiscard.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard'**
+  String get balloonEffectDiscard;
+
   /// No description provided for @homeScreenTapToStart.
   ///
   /// In en, this message translates to:

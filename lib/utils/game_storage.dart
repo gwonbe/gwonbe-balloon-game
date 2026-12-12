@@ -12,6 +12,15 @@ class GameStorage {
   static const String bestScoreGame04 = 'bestScoreGame04';
   static const String settingBackgroundMusic = 'settingBackgroundMusic';
   static const String settingVibration = 'settingVibration';
+  static const String settingBalloonEffect = 'settingBalloonEffect';
+  static const String balloonEffectType = 'balloonEffectType';
+  static const String balloonEffectTypeConfettiMode = 'balloonEffectTypeConfettiMode';
+  static const String balloonEffectTypeConfettiColor = 'balloonEffectTypeConfettiColor';
+  static const String balloonEffectTypeConfettiColor1 = 'balloonEffectTypeConfettiColor1';
+  static const String balloonEffectTypeConfettiColor2 = 'balloonEffectTypeConfettiColor2';
+  static const String balloonEffectTypeAnimalSpecies = 'balloonEffectTypeAnimalSpecies';
+  static const String balloonEffectTypeAnimalColor = 'balloonEffectTypeAnimalColor';
+  static const String balloonEffectTypeAnimalSize = 'balloonEffectTypeAnimalSize';
   static const String settingLanguage = 'settingLanguage';
 
   static Future<int> getLanguage() async {
@@ -25,14 +34,24 @@ class GameStorage {
     await prefs.setInt(settingLanguage, value);
   }
 
-  static Future<bool> getSetting(String key, {required bool defaultValue}) async {
+  static Future<bool> getBool(String key, {required bool defaultValue}) async {
     final prefs = await SharedPreferences.getInstance();
     return prefs.getBool(key) ?? defaultValue;
   }
 
-  static Future<void> setSetting(String key, bool value) async {
+  static Future<void> setBool(String key, bool value) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool(key, value);
+  }
+
+  static Future<int> getInt(String key, {required int defaultValue}) async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getInt(key) ?? defaultValue;
+  }
+
+  static Future<void> setInt(String key, int value) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setInt(key, value);
   }
 
   /// 최고 기록이 저장될 때마다 값이 바뀐다. 목록 화면이 이를 듣고 다시 읽는다.
