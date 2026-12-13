@@ -91,27 +91,27 @@ class _SettingsScreenState extends State<SettingsScreen> {
               value: _backgroundMusic,
               onChanged: _setBackgroundMusic,
             ),
-            const SizedBox(height: 12),
-            _SettingTile(
-              title: l10n.settingsBalloonEffectTitle,
-              description: l10n.settingsBalloonEffectDescription,
-              value: _balloonEffect,
-              onChanged: _setBalloonEffect,
-            ),
-            if (_balloonEffect) ...[
-              const SizedBox(height: 8),
-              Card(
-                color: Colors.white,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-                child: ListTile(
-                  title: Text(l10n.balloonEffectSettingsTitle, style: const TextStyle(fontWeight: FontWeight.w800)),
-                  trailing: const Icon(Icons.chevron_right),
-                  onTap: () => Navigator.of(context).push(
-                    MaterialPageRoute(builder: (_) => const BalloonEffectSettingsScreen()),
-                  ),
-                ),
-              ),
-            ],
+            // const SizedBox(height: 12),
+            // _SettingTile(
+            //   title: l10n.settingsBalloonEffectTitle,
+            //   description: l10n.settingsBalloonEffectDescription,
+            //   value: _balloonEffect,
+            //   onChanged: _setBalloonEffect,
+            // ),
+            // if (_balloonEffect) ...[
+            //   const SizedBox(height: 8),
+            //   Card(
+            //     color: Colors.white,
+            //     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+            //     child: ListTile(
+            //       title: Text(l10n.balloonEffectSettingsTitle, style: const TextStyle(fontWeight: FontWeight.w800)),
+            //       trailing: const Icon(Icons.chevron_right),
+            //       onTap: () => Navigator.of(context).push(
+            //         MaterialPageRoute(builder: (_) => const BalloonEffectSettingsScreen()),
+            //       ),
+            //     ),
+            //   ),
+            // ],
             const SizedBox(height: 12),
             _SettingTile(
               title: l10n.settingsVibrationTitle,
