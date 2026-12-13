@@ -288,7 +288,8 @@ class AppLocalizationsKo extends AppLocalizations {
   String get game04ScreenColorRule => '이 색 풍선을 터뜨려요';
 
   @override
-  String get game04ScreenStartMessage => '색상 미션에 맞춰 풍선 100개를 최대한 빠르게 터뜨리세요!\n10개를 터뜨릴 때마다 목표 색상이 바뀝니다.';
+  String get game04ScreenStartMessage =>
+      '색상 미션에 맞춰 풍선 100개를 최대한 빠르게 터뜨리세요!\n10개를 터뜨릴 때마다 목표 색상이 바뀝니다.';
 
   @override
   String get game04ScreenStartButton => '게임 시작';

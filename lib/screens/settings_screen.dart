@@ -26,9 +26,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   Future<void> _loadSettings() async {
-    final music = await GameStorage.getBool(GameStorage.settingBackgroundMusic, defaultValue: true);
-    final vibration = await GameStorage.getBool(GameStorage.settingVibration, defaultValue: false);
-    final balloonEffect = await GameStorage.getBool(GameStorage.settingBalloonEffect, defaultValue: false);
+    final music = await GameStorage.getGameBGM();
+    final vibration = await GameStorage.getVibration();
+    final balloonEffect = await GameStorage.getBalloonEffect();
     final language = await GameStorage.getLanguage();
     if (!mounted) return;
     setState(() {
@@ -45,20 +45,22 @@ class _SettingsScreenState extends State<SettingsScreen> {
     await GameStorage.setLanguage(value);
   }
 
-  Future<void> _setValue(String key, bool value, {required bool isMusic}) async {
-    setState(() {
-      if (isMusic) {
-        _backgroundMusic = value;
-      } else if (key == GameStorage.settingVibration) {
-        _vibration = value;
-      } else {
-        _balloonEffect = value;
-      }
-    });
-    await GameStorage.setBool(key, value);
-    if (key == GameStorage.settingVibration && value) {
+  Future<void> _setBackgroundMusic(bool value) async {
+    setState(() => _backgroundMusic = value);
+    await GameStorage.setGameBGM(value);
+  }
+
+  Future<void> _setVibration(bool value) async {
+    setState(() => _vibration = value);
+    await GameStorage.setVibration(value);
+    if (value) {
       await VibrationFeedback.vibrate(durationMs: 300);
     }
+  }
+
+  Future<void> _setBalloonEffect(bool value) async {
+    setState(() => _balloonEffect = value);
+    await GameStorage.setBalloonEffect(value);
   }
 
   @override
@@ -87,14 +89,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
               title: l10n.settingsBackgroundMusicTitle,
               description: l10n.settingsBackgroundMusicDescription,
               value: _backgroundMusic,
-              onChanged: (value) => _setValue(GameStorage.settingBackgroundMusic, value, isMusic: true),
+              onChanged: _setBackgroundMusic,
             ),
             const SizedBox(height: 12),
             _SettingTile(
               title: l10n.settingsBalloonEffectTitle,
               description: l10n.settingsBalloonEffectDescription,
               value: _balloonEffect,
-              onChanged: (value) => _setValue(GameStorage.settingBalloonEffect, value, isMusic: false),
+              onChanged: _setBalloonEffect,
             ),
             if (_balloonEffect) ...[
               const SizedBox(height: 8),
@@ -115,7 +117,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               title: l10n.settingsVibrationTitle,
               description: l10n.settingsVibrationDescription,
               value: _vibration,
-              onChanged: (value) => _setValue(GameStorage.settingVibration, value, isMusic: false),
+              onChanged: _setVibration,
             ),
           ],
         ),

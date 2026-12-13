@@ -240,6 +240,59 @@ class _ExplosionPainter extends CustomPainter {
       oldDelegate.progress != progress;
 }
 
+class _ConfettiBurst {
+  final int id;
+  final double centerX;
+  final double centerY;
+  final double balloonSize;
+
+  const _ConfettiBurst({
+    required this.id,
+    required this.centerX,
+    required this.centerY,
+    required this.balloonSize,
+  });
+}
+
+class _ConfettiPainter extends CustomPainter {
+  final double progress;
+
+  const _ConfettiPainter(this.progress);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final double travel = Curves.easeOutCubic.transform(progress);
+    final double fade = (1 - progress).clamp(0.0, 1.0);
+    final Offset origin = Offset(size.width / 2, size.height * 0.68);
+    final Paint paint = Paint()..color = AppConst.mainColor.withValues(alpha: fade);
+
+    for (int i = 0; i < 18; i++) {
+      final double angle = -pi + (2 * pi * i / 17);
+      final double spread = size.width * (0.08 + (i % 4) * 0.025);
+      final double x = sin(angle) * spread * travel;
+      final double lift = size.height * (0.22 + (i % 5) * 0.035) * travel;
+      final double fall = size.height * 0.11 * progress * progress;
+      final Offset center = origin + Offset(x, -lift + fall);
+      final double particleSize = 3.5 + (i % 3) * 1.3;
+      canvas.save();
+      canvas.translate(center.dx, center.dy);
+      canvas.rotate((i.isEven ? 1 : -1) * progress * (2 + i % 3));
+      if (i % 3 == 0) {
+        canvas.drawCircle(Offset.zero, particleSize * 0.55, paint);
+      } else {
+        canvas.drawRect(
+          Rect.fromCenter(center: Offset.zero, width: particleSize, height: particleSize * 0.62),
+          paint,
+        );
+      }
+      canvas.restore();
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _ConfettiPainter oldDelegate) => oldDelegate.progress != progress;
+}
+
 /// 풍선 레이어만 다시 그리게 하기 위한 알림 객체
 class _FrameNotifier extends ChangeNotifier {
   void notify() => notifyListeners();
@@ -252,6 +305,7 @@ class _Game01ScreenState extends BaseGameState<Game01Screen>
   late AppLocalizations l10n;
   final Random _random = Random();
   final List<Balloon> _balloons = [];
+  final List<_ConfettiBurst> _confettiBursts = [];
   final List<Bomb> _bombs = [];
   final _FrameNotifier _frameNotifier = _FrameNotifier();
   int _nextId = 0;
@@ -274,11 +328,24 @@ class _Game01ScreenState extends BaseGameState<Game01Screen>
 
   _GameStatus _status = _GameStatus.ready;
   Size _screenSize = Size.zero;
+  bool _balloonEffectEnabled = false;
+  int _balloonEffectType = AppConst.balloonEffectTypeConfetti;
 
   @override
   void initState() {
     super.initState();
     _ticker = createTicker(_onTick);
+    _loadBalloonEffectSettings();
+  }
+
+  Future<void> _loadBalloonEffectSettings() async {
+    final settings = await Future.wait([
+      GameStorage.getBalloonEffect(),
+      GameStorage.getInt(GameStorage.balloonEffectType, defaultValue: AppConst.balloonEffectTypeConfetti),
+    ]);
+    if (!mounted) return;
+    _balloonEffectEnabled = settings[0] as bool;
+    _balloonEffectType = settings[1] as int;
   }
 
   @override
@@ -330,6 +397,7 @@ class _Game01ScreenState extends BaseGameState<Game01Screen>
       _bombSpawnElapsed = 0;
       _status = _GameStatus.playing;
       _balloons.clear();
+      _confettiBursts.clear();
       _bombs.clear();
     });
 
@@ -446,6 +514,14 @@ class _Game01ScreenState extends BaseGameState<Game01Screen>
   void _popBalloon(Balloon balloon) {
     if (_status != _GameStatus.playing || isPaused || balloon.isPopping) return;
     balloon.isPopping = true;
+    if (_balloonEffectEnabled && _balloonEffectType == AppConst.balloonEffectTypeConfetti) {
+      _confettiBursts.add(_ConfettiBurst(
+        id: balloon.id,
+        centerX: balloon.x * (_screenSize.width - balloon.size) + balloon.size / 2,
+        centerY: balloon.y + balloon.size * 0.46,
+        balloonSize: balloon.size,
+      ));
+    }
     setState(() => _score++);
     playBalloonPopSfx();
     _frameNotifier.notify();
@@ -501,6 +577,7 @@ class _Game01ScreenState extends BaseGameState<Game01Screen>
                         return Stack(
                           children: [
                             for (final b in _balloons) _buildBalloon(b),
+                            for (final burst in _confettiBursts) _buildConfettiBurst(burst),
                             for (final bomb in _bombs) _buildBomb(bomb),
                           ],
                         );
@@ -556,6 +633,29 @@ class _Game01ScreenState extends BaseGameState<Game01Screen>
               ),
             ),
           ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildConfettiBurst(_ConfettiBurst burst) {
+    final double width = burst.balloonSize * 2.5;
+    final double height = burst.balloonSize * 1.65;
+    return Positioned(
+      key: ValueKey('confetti-${burst.id}'),
+      left: burst.centerX - width / 2,
+      top: burst.centerY - height * 0.68,
+      width: width,
+      height: height,
+      child: IgnorePointer(
+        child: TweenAnimationBuilder<double>(
+          tween: Tween(begin: 0, end: 1),
+          duration: const Duration(milliseconds: 520),
+          onEnd: () {
+            _confettiBursts.removeWhere((item) => item.id == burst.id);
+            _frameNotifier.notify();
+          },
+          builder: (context, progress, _) => CustomPaint(painter: _ConfettiPainter(progress)),
         ),
       ),
     );
