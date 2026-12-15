@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:pangteojyo/l10n/app_localizations.dart';
 import 'package:pangteojyo/utils/app_const.dart';
+import 'package:pangteojyo/utils/base_game_state.dart';
 import 'package:pangteojyo/utils/game_storage.dart';
 
 class BalloonEffectSettingsScreen extends StatefulWidget {
@@ -76,17 +77,21 @@ class _BalloonEffectSettingsScreenState extends State<BalloonEffectSettingsScree
     if (_saving || _discarding) return;
     setState(() => _discarding = true);
     final l10n = AppLocalizations.of(context)!;
-    final result = await showDialog<String>(
+    final result = await GameDialog.show<String>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(l10n.balloonEffectUnsavedTitle),
-        content: Text(l10n.balloonEffectUnsavedMessage),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(dialogContext, 'stay'), child: Text(l10n.balloonEffectKeepEditing)),
-          TextButton(onPressed: () => Navigator.pop(dialogContext, 'discard'), child: Text(l10n.balloonEffectDiscard)),
-          FilledButton(onPressed: () => Navigator.pop(dialogContext, 'save'), child: Text(l10n.balloonEffectSave)),
-        ],
-      ),
+      title: l10n.balloonEffectUnsavedTitle,
+      message: l10n.balloonEffectUnsavedMessage,
+      buttonsBuilder: (dialogContext) => [
+        GameDialogButton(
+          label: l10n.baseGameStateQuitButton,
+          onPressed: () => Navigator.pop(dialogContext, 'discard'),
+        ),
+        GameDialogButton(
+          label: l10n.balloonEffectSave,
+          isPrimary: true,
+          onPressed: () => Navigator.pop(dialogContext, 'save'),
+        ),
+      ],
     );
     if (!mounted) return;
     setState(() => _discarding = false);
