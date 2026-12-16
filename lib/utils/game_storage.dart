@@ -57,7 +57,7 @@ class GameStorage {
 
   // ───────── 풍선 효과 ─────────
   static Future<bool> getBalloonEffect() async =>
-      _getBool(settingBalloonEffect, defaultValue: false);
+      _getBool(settingBalloonEffect, defaultValue: true);
 
   static Future<void> setBalloonEffect(bool value) async =>
       _setBool(settingBalloonEffect, value);

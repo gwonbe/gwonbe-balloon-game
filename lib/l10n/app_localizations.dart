@@ -182,6 +182,12 @@ abstract class AppLocalizations {
   /// **'Confetti style'**
   String get balloonEffectConfettiMode;
 
+  /// No description provided for @balloonEffectBasic.
+  ///
+  /// In en, this message translates to:
+  /// **'Basic'**
+  String get balloonEffectBasic;
+
   /// No description provided for @balloonEffectSingle.
   ///
   /// In en, this message translates to:

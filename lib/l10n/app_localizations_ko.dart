@@ -51,6 +51,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get balloonEffectConfettiMode => '컨페티 종류';
 
   @override
+  String get balloonEffectBasic => '기본';
+
+  @override
   String get balloonEffectSingle => '단일 색상';
 
   @override

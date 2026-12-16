@@ -13,7 +13,7 @@ class BalloonEffectSettingsScreen extends StatefulWidget {
 
 class _BalloonEffectSettingsScreenState extends State<BalloonEffectSettingsScreen> {
   int _type = AppConst.balloonEffectTypeConfetti;
-  int _confettiMode = AppConst.confettiModeSingle;
+  int _confettiMode = AppConst.confettiModeBasic;
   int _confettiColor = AppConst.balloonColors.first.toARGB32();
   int _confettiColor1 = AppConst.balloonColors.first.toARGB32();
   int _confettiColor2 = AppConst.balloonColors[1].toARGB32();
@@ -33,7 +33,7 @@ class _BalloonEffectSettingsScreenState extends State<BalloonEffectSettingsScree
   Future<void> _load() async {
     final values = await Future.wait([
       GameStorage.getInt(GameStorage.balloonEffectType, defaultValue: AppConst.balloonEffectTypeConfetti),
-      GameStorage.getInt(GameStorage.balloonEffectTypeConfettiMode, defaultValue: AppConst.confettiModeSingle),
+      GameStorage.getInt(GameStorage.balloonEffectTypeConfettiMode, defaultValue: AppConst.confettiModeBasic),
       GameStorage.getInt(GameStorage.balloonEffectTypeConfettiColor, defaultValue: AppConst.balloonColors.first.toARGB32()),
       GameStorage.getInt(GameStorage.balloonEffectTypeConfettiColor1, defaultValue: AppConst.balloonColors.first.toARGB32()),
       GameStorage.getInt(GameStorage.balloonEffectTypeConfettiColor2, defaultValue: AppConst.balloonColors[1].toARGB32()),
@@ -44,7 +44,7 @@ class _BalloonEffectSettingsScreenState extends State<BalloonEffectSettingsScree
     if (!mounted) return;
     setState(() {
       _type = _valid(values[0], [AppConst.balloonEffectTypeConfetti, AppConst.balloonEffectTypeAnimal], AppConst.balloonEffectTypeConfetti);
-      _confettiMode = _valid(values[1], [AppConst.confettiModeSingle, AppConst.confettiModeMix, AppConst.confettiModeRainbow], AppConst.confettiModeSingle);
+      _confettiMode = _valid(values[1], [AppConst.confettiModeBasic, AppConst.confettiModeSingle, AppConst.confettiModeMix, AppConst.confettiModeRainbow], AppConst.confettiModeBasic);
       _confettiColor = _validColor(values[2]);
       _confettiColor1 = _validColor(values[3]);
       _confettiColor2 = _validColor(values[4], AppConst.balloonColors[1].toARGB32());
@@ -123,6 +123,7 @@ class _BalloonEffectSettingsScreenState extends State<BalloonEffectSettingsScree
                   ])),
                   if (_type == AppConst.balloonEffectTypeConfetti) ...[
                     _section(l10n.balloonEffectConfettiMode, Wrap(spacing: 8, runSpacing: 8, children: [
+                      _choice(l10n.balloonEffectBasic, _confettiMode == AppConst.confettiModeBasic, () => setState(() => _confettiMode = AppConst.confettiModeBasic)),
                       _choice(l10n.balloonEffectSingle, _confettiMode == AppConst.confettiModeSingle, () => setState(() => _confettiMode = AppConst.confettiModeSingle)),
                       _choice(l10n.balloonEffectMix, _confettiMode == AppConst.confettiModeMix, () => setState(() => _confettiMode = AppConst.confettiModeMix)),
                       _choice(l10n.balloonEffectRainbow, _confettiMode == AppConst.confettiModeRainbow, () => setState(() => _confettiMode = AppConst.confettiModeRainbow)),

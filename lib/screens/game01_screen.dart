@@ -245,26 +245,29 @@ class _ConfettiBurst {
   final double centerX;
   final double centerY;
   final double balloonSize;
+  final Color color;
 
   const _ConfettiBurst({
     required this.id,
     required this.centerX,
     required this.centerY,
     required this.balloonSize,
+    required this.color,
   });
 }
 
 class _ConfettiPainter extends CustomPainter {
   final double progress;
+  final Color color;
 
-  const _ConfettiPainter(this.progress);
+  const _ConfettiPainter(this.progress, this.color);
 
   @override
   void paint(Canvas canvas, Size size) {
     final double travel = Curves.easeOutCubic.transform(progress);
     final double fade = (1 - progress).clamp(0.0, 1.0);
     final Offset origin = Offset(size.width / 2, size.height * 0.56);
-    final Paint paint = Paint()..color = AppConst.mainColor.withValues(alpha: fade);
+    final Paint paint = Paint()..color = color.withValues(alpha: fade);
 
     for (int i = 0; i < 32; i++) {
       final double angle = -pi / 2 + (2 * pi * i / 32);
@@ -327,8 +330,9 @@ class _Game01ScreenState extends BaseGameState<Game01Screen>
 
   _GameStatus _status = _GameStatus.ready;
   Size _screenSize = Size.zero;
-  bool _balloonEffectEnabled = false;
+  bool _balloonEffectEnabled = true;
   int _balloonEffectType = AppConst.balloonEffectTypeConfetti;
+  int _confettiMode = AppConst.confettiModeBasic;
 
   @override
   void initState() {
@@ -341,10 +345,12 @@ class _Game01ScreenState extends BaseGameState<Game01Screen>
     final settings = await Future.wait([
       GameStorage.getBalloonEffect(),
       GameStorage.getInt(GameStorage.balloonEffectType, defaultValue: AppConst.balloonEffectTypeConfetti),
+      GameStorage.getInt(GameStorage.balloonEffectTypeConfettiMode, defaultValue: AppConst.confettiModeBasic),
     ]);
     if (!mounted) return;
     _balloonEffectEnabled = settings[0] as bool;
     _balloonEffectType = settings[1] as int;
+    _confettiMode = settings[2] as int;
   }
 
   @override
@@ -519,6 +525,9 @@ class _Game01ScreenState extends BaseGameState<Game01Screen>
         centerX: balloon.x * (_screenSize.width - balloon.size) + balloon.size / 2,
         centerY: balloon.y + balloon.size * 0.46,
         balloonSize: balloon.size,
+        color: _confettiMode == AppConst.confettiModeBasic
+            ? balloon.color
+            : AppConst.mainColor,
       ));
     }
     setState(() => _score++);
@@ -654,7 +663,7 @@ class _Game01ScreenState extends BaseGameState<Game01Screen>
             _confettiBursts.removeWhere((item) => item.id == burst.id);
             _frameNotifier.notify();
           },
-          builder: (context, progress, _) => CustomPaint(painter: _ConfettiPainter(progress)),
+          builder: (context, progress, _) => CustomPaint(painter: _ConfettiPainter(progress, burst.color)),
         ),
       ),
     );

@@ -16,7 +16,7 @@ class SettingsScreen extends StatefulWidget {
 class _SettingsScreenState extends State<SettingsScreen> {
   bool _backgroundMusic = true;
   bool _vibration = false;
-  bool _balloonEffect = false;
+  bool _balloonEffect = true;
   int _language = 0;
 
   @override
