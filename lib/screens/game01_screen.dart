@@ -263,17 +263,16 @@ class _ConfettiPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final double travel = Curves.easeOutCubic.transform(progress);
     final double fade = (1 - progress).clamp(0.0, 1.0);
-    final Offset origin = Offset(size.width / 2, size.height * 0.68);
+    final Offset origin = Offset(size.width / 2, size.height * 0.56);
     final Paint paint = Paint()..color = AppConst.mainColor.withValues(alpha: fade);
 
-    for (int i = 0; i < 18; i++) {
-      final double angle = -pi + (2 * pi * i / 17);
-      final double spread = size.width * (0.08 + (i % 4) * 0.025);
-      final double x = sin(angle) * spread * travel;
-      final double lift = size.height * (0.22 + (i % 5) * 0.035) * travel;
-      final double fall = size.height * 0.11 * progress * progress;
-      final Offset center = origin + Offset(x, -lift + fall);
-      final double particleSize = 3.5 + (i % 3) * 1.3;
+    for (int i = 0; i < 32; i++) {
+      final double angle = -pi / 2 + (2 * pi * i / 32);
+      final double distance = size.shortestSide * (0.28 + (i % 4) * 0.045);
+      final double x = cos(angle) * distance * travel;
+      final double y = sin(angle) * distance * travel + size.height * 0.035 * progress * progress;
+      final Offset center = origin + Offset(x, y);
+      final double particleSize = 7 + (i % 4) * 2.2;
       canvas.save();
       canvas.translate(center.dx, center.dy);
       canvas.rotate((i.isEven ? 1 : -1) * progress * (2 + i % 3));
