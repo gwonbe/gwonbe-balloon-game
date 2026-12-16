@@ -206,6 +206,12 @@ abstract class AppLocalizations {
   /// **'Rainbow'**
   String get balloonEffectRainbow;
 
+  /// No description provided for @balloonEffectColorSelection.
+  ///
+  /// In en, this message translates to:
+  /// **'Color selection'**
+  String get balloonEffectColorSelection;
+
   /// No description provided for @balloonEffectColor.
   ///
   /// In en, this message translates to:
@@ -223,6 +229,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Color 2'**
   String get balloonEffectColor2;
+
+  /// No description provided for @balloonEffectColor3.
+  ///
+  /// In en, this message translates to:
+  /// **'Color 3'**
+  String get balloonEffectColor3;
+
+  /// No description provided for @balloonEffectColor4.
+  ///
+  /// In en, this message translates to:
+  /// **'Color 4'**
+  String get balloonEffectColor4;
+
+  /// No description provided for @balloonEffectDuplicateColorsMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Please choose colors without duplicates.'**
+  String get balloonEffectDuplicateColorsMessage;
+
+  /// No description provided for @balloonEffectSelectColorNumberMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Please select color {colorNumber}.'**
+  String balloonEffectSelectColorNumberMessage(int colorNumber);
 
   /// No description provided for @balloonEffectAnimalSpecies.
   ///

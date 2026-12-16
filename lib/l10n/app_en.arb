@@ -18,9 +18,21 @@
   "balloonEffectSingle": "Single color",
   "balloonEffectMix": "Color mix",
   "balloonEffectRainbow": "Rainbow",
+  "balloonEffectColorSelection": "Color selection",
   "balloonEffectColor": "Color",
   "balloonEffectColor1": "Color 1",
   "balloonEffectColor2": "Color 2",
+  "balloonEffectColor3": "Color 3",
+  "balloonEffectColor4": "Color 4",
+  "balloonEffectDuplicateColorsMessage": "Please choose colors without duplicates.",
+  "balloonEffectSelectColorNumberMessage": "Please select color {colorNumber}.",
+  "@balloonEffectSelectColorNumberMessage": {
+    "placeholders": {
+      "colorNumber": {
+        "type": "int"
+      }
+    }
+  },
   "balloonEffectAnimalSpecies": "Animal",
   "balloonEffectBear": "Bear",
   "balloonEffectRabbit": "Rabbit",

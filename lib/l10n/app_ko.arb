@@ -18,9 +18,21 @@
   "balloonEffectSingle": "단일 색상",
   "balloonEffectMix": "색상 믹스",
   "balloonEffectRainbow": "무지개",
+  "balloonEffectColorSelection": "색상 선택",
   "balloonEffectColor": "색상",
   "balloonEffectColor1": "색상 1",
   "balloonEffectColor2": "색상 2",
+  "balloonEffectColor3": "색상 3",
+  "balloonEffectColor4": "색상 4",
+  "balloonEffectDuplicateColorsMessage": "중복없이 색상을 골라주세요",
+  "balloonEffectSelectColorNumberMessage": "색상 {colorNumber}번을 선택해주세요",
+  "@balloonEffectSelectColorNumberMessage": {
+    "placeholders": {
+      "colorNumber": {
+        "type": "int"
+      }
+    }
+  },
   "balloonEffectAnimalSpecies": "동물 종류",
   "balloonEffectBear": "곰돌이",
   "balloonEffectRabbit": "토끼",

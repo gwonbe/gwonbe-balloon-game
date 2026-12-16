@@ -245,37 +245,42 @@ class _ConfettiBurst {
   final double centerX;
   final double centerY;
   final double balloonSize;
-  final Color color;
+  final List<Color> colors;
 
   const _ConfettiBurst({
     required this.id,
     required this.centerX,
     required this.centerY,
     required this.balloonSize,
-    required this.color,
+    required this.colors,
   });
 }
 
 class _ConfettiPainter extends CustomPainter {
   final double progress;
-  final Color color;
+  final List<Color> colors;
 
-  const _ConfettiPainter(this.progress, this.color);
+  const _ConfettiPainter(this.progress, this.colors);
 
   @override
   void paint(Canvas canvas, Size size) {
     final double travel = Curves.easeOutCubic.transform(progress);
     final double fade = (1 - progress).clamp(0.0, 1.0);
     final Offset origin = Offset(size.width / 2, size.height * 0.56);
-    final Paint paint = Paint()..color = color.withValues(alpha: fade);
+    final Paint paint = Paint();
 
     for (int i = 0; i < 32; i++) {
+      final int spreadTier = i % 4;
+      final int colorIndex = colors.length <= 4
+          ? min(colors.length - 1, 3 - spreadTier)
+          : i % colors.length;
+      paint.color = colors[colorIndex].withValues(alpha: fade);
       final double angle = -pi / 2 + (2 * pi * i / 32);
-      final double distance = size.shortestSide * (0.28 + (i % 4) * 0.045);
+      final double distance = size.shortestSide * (0.28 + spreadTier * 0.045);
       final double x = cos(angle) * distance * travel;
       final double y = sin(angle) * distance * travel + size.height * 0.035 * progress * progress;
       final Offset center = origin + Offset(x, y);
-      final double particleSize = 7 + (i % 4) * 2.2;
+      final double particleSize = 7 + spreadTier * 2.2;
       canvas.save();
       canvas.translate(center.dx, center.dy);
       canvas.rotate((i.isEven ? 1 : -1) * progress * (2 + i % 3));
@@ -333,6 +338,7 @@ class _Game01ScreenState extends BaseGameState<Game01Screen>
   bool _balloonEffectEnabled = true;
   int _balloonEffectType = AppConst.balloonEffectTypeConfetti;
   int _confettiMode = AppConst.confettiModeBasic;
+  List<Color> _confettiColors = const [];
 
   @override
   void initState() {
@@ -345,12 +351,20 @@ class _Game01ScreenState extends BaseGameState<Game01Screen>
     final settings = await Future.wait([
       GameStorage.getBalloonEffect(),
       GameStorage.getInt(GameStorage.balloonEffectType, defaultValue: AppConst.balloonEffectTypeConfetti),
-      GameStorage.getInt(GameStorage.balloonEffectTypeConfettiMode, defaultValue: AppConst.confettiModeBasic),
+      GameStorage.getConfettiMode(),
+      GameStorage.getInt(GameStorage.balloonEffectTypeConfettiColor, defaultValue: 0),
+      GameStorage.getInt(GameStorage.balloonEffectTypeConfettiColor1, defaultValue: 0),
+      GameStorage.getInt(GameStorage.balloonEffectTypeConfettiColor2, defaultValue: 0),
+      GameStorage.getInt(GameStorage.balloonEffectTypeConfettiColor3, defaultValue: 0),
     ]);
     if (!mounted) return;
     _balloonEffectEnabled = settings[0] as bool;
     _balloonEffectType = settings[1] as int;
     _confettiMode = settings[2] as int;
+    _confettiColors = [settings[3] as int, settings[4] as int, settings[5] as int, settings[6] as int]
+        .where((value) => value != 0 && (value >> 24) == 0xFF)
+        .map(Color.new)
+        .toList();
   }
 
   @override
@@ -525,9 +539,11 @@ class _Game01ScreenState extends BaseGameState<Game01Screen>
         centerX: balloon.x * (_screenSize.width - balloon.size) + balloon.size / 2,
         centerY: balloon.y + balloon.size * 0.46,
         balloonSize: balloon.size,
-        color: _confettiMode == AppConst.confettiModeBasic
-            ? balloon.color
-            : AppConst.mainColor,
+        colors: switch (_confettiMode) {
+          AppConst.confettiModeBasic => [balloon.color],
+          AppConst.confettiModeRainbow => AppConst.balloonColors,
+          _ => _confettiColors.isEmpty ? [AppConst.mainColor] : _confettiColors,
+        },
       ));
     }
     setState(() => _score++);
@@ -663,7 +679,7 @@ class _Game01ScreenState extends BaseGameState<Game01Screen>
             _confettiBursts.removeWhere((item) => item.id == burst.id);
             _frameNotifier.notify();
           },
-          builder: (context, progress, _) => CustomPaint(painter: _ConfettiPainter(progress, burst.color)),
+          builder: (context, progress, _) => CustomPaint(painter: _ConfettiPainter(progress, burst.colors)),
         ),
       ),
     );

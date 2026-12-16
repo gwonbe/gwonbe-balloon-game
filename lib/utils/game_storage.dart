@@ -19,9 +19,11 @@ class GameStorage {
 
   static const String balloonEffectType = 'balloonEffectType';
   static const String balloonEffectTypeConfettiMode = 'balloonEffectTypeConfettiMode';
+  static const String balloonEffectTypeConfettiModeMigrated = 'balloonEffectTypeConfettiModeMigrated';
   static const String balloonEffectTypeConfettiColor = 'balloonEffectTypeConfettiColor';
   static const String balloonEffectTypeConfettiColor1 = 'balloonEffectTypeConfettiColor1';
   static const String balloonEffectTypeConfettiColor2 = 'balloonEffectTypeConfettiColor2';
+  static const String balloonEffectTypeConfettiColor3 = 'balloonEffectTypeConfettiColor3';
   static const String balloonEffectTypeAnimalSpecies = 'balloonEffectTypeAnimalSpecies';
   static const String balloonEffectTypeAnimalColor = 'balloonEffectTypeAnimalColor';
   static const String balloonEffectTypeAnimalSize = 'balloonEffectTypeAnimalSize';
@@ -133,6 +135,22 @@ class GameStorage {
   static Future<void> setInt(String key, int value) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setInt(key, value);
+  }
+
+  static Future<int> getConfettiMode() async {
+    final prefs = await SharedPreferences.getInstance();
+    if (prefs.getBool(balloonEffectTypeConfettiModeMigrated) != true) {
+      final oldMode = prefs.getInt(balloonEffectTypeConfettiMode);
+      final migratedMode = switch (oldMode) {
+        2 || 3 => 3,
+        4 => 2,
+        _ => oldMode ?? 1,
+      };
+      await prefs.setInt(balloonEffectTypeConfettiMode, migratedMode);
+      await prefs.setBool(balloonEffectTypeConfettiModeMigrated, true);
+      return migratedMode;
+    }
+    return prefs.getInt(balloonEffectTypeConfettiMode) ?? 1;
   }
 
 }

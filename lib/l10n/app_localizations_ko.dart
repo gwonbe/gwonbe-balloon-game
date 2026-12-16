@@ -63,6 +63,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get balloonEffectRainbow => '무지개';
 
   @override
+  String get balloonEffectColorSelection => '색상 선택';
+
+  @override
   String get balloonEffectColor => '색상';
 
   @override
@@ -70,6 +73,20 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get balloonEffectColor2 => '색상 2';
+
+  @override
+  String get balloonEffectColor3 => '색상 3';
+
+  @override
+  String get balloonEffectColor4 => '색상 4';
+
+  @override
+  String get balloonEffectDuplicateColorsMessage => '중복없이 색상을 골라주세요';
+
+  @override
+  String balloonEffectSelectColorNumberMessage(int colorNumber) {
+    return '색상 $colorNumber번을 선택해주세요';
+  }
 
   @override
   String get balloonEffectAnimalSpecies => '동물 종류';
@@ -291,8 +308,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get game04ScreenColorRule => '이 색 풍선을 터뜨려요';
 
   @override
-  String get game04ScreenStartMessage =>
-      '색상 미션에 맞춰 풍선 100개를 최대한 빠르게 터뜨리세요!\n10개를 터뜨릴 때마다 목표 색상이 바뀝니다.';
+  String get game04ScreenStartMessage => '색상 미션에 맞춰 풍선 100개를 최대한 빠르게 터뜨리세요!\n10개를 터뜨릴 때마다 목표 색상이 바뀝니다.';
 
   @override
   String get game04ScreenStartButton => '게임 시작';

@@ -18,9 +18,8 @@ class AppConst {
   static const int balloonEffectTypeConfetti = 1;
   static const int balloonEffectTypeAnimal = 2;
   static const int confettiModeBasic = 1;
-  static const int confettiModeSingle = 2;
-  static const int confettiModeMix = 3;
-  static const int confettiModeRainbow = 4;
+  static const int confettiModeRainbow = 2;
+  static const int confettiModeSelect = 3;
   static const int animalSpeciesBear = 1;
   static const int animalSpeciesRabbit = 2;
   static const int animalSpeciesCat = 3;
