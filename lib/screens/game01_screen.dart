@@ -352,16 +352,13 @@ class _Game01ScreenState extends BaseGameState<Game01Screen>
       GameStorage.getBalloonEffect(),
       GameStorage.getInt(GameStorage.balloonEffectType, defaultValue: AppConst.balloonEffectTypeConfetti),
       GameStorage.getConfettiMode(),
-      GameStorage.getInt(GameStorage.balloonEffectTypeConfettiColor, defaultValue: 0),
-      GameStorage.getInt(GameStorage.balloonEffectTypeConfettiColor1, defaultValue: 0),
-      GameStorage.getInt(GameStorage.balloonEffectTypeConfettiColor2, defaultValue: 0),
-      GameStorage.getInt(GameStorage.balloonEffectTypeConfettiColor3, defaultValue: 0),
+      GameStorage.getConfettiColors(),
     ]);
     if (!mounted) return;
     _balloonEffectEnabled = settings[0] as bool;
     _balloonEffectType = settings[1] as int;
     _confettiMode = settings[2] as int;
-    _confettiColors = [settings[3] as int, settings[4] as int, settings[5] as int, settings[6] as int]
+    _confettiColors = (settings[3] as List<int>)
         .where((value) => value != 0 && (value >> 24) == 0xFF)
         .map(Color.new)
         .toList();

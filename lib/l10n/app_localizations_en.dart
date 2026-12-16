@@ -21,19 +21,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsBackgroundMusicTitle => 'Background Music';
 
   @override
-  String get settingsBackgroundMusicDescription => 'Play background music during gameplay.';
+  String get settingsBackgroundMusicDescription =>
+      'Play background music during gameplay.';
 
   @override
   String get settingsVibrationTitle => 'Vibration';
 
   @override
-  String get settingsVibrationDescription => 'Vibrate when you make a mistake during a game.';
+  String get settingsVibrationDescription =>
+      'Vibrate when you make a mistake during a game.';
 
   @override
   String get settingsBalloonEffectTitle => 'Balloon effects';
 
   @override
-  String get settingsBalloonEffectDescription => 'Play an effect when a balloon pops.';
+  String get settingsBalloonEffectDescription =>
+      'Play an effect when a balloon pops.';
 
   @override
   String get balloonEffectSettingsTitle => 'Balloon effect settings';
@@ -81,7 +84,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get balloonEffectColor4 => 'Color 4';
 
   @override
-  String get balloonEffectDuplicateColorsMessage => 'Please choose colors without duplicates.';
+  String get balloonEffectDuplicateColorsMessage =>
+      'Please choose colors without duplicates.';
 
   @override
   String balloonEffectSelectColorNumberMessage(int colorNumber) {
@@ -110,7 +114,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get balloonEffectUnsavedTitle => 'Save changes?';
 
   @override
-  String get balloonEffectUnsavedMessage => 'Would you like to save your balloon effect changes?';
+  String get balloonEffectUnsavedMessage =>
+      'Would you like to save your balloon effect changes?';
 
   @override
   String get balloonEffectKeepEditing => 'Keep editing';
@@ -139,7 +144,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get game02Title => 'Multiplication Challenge';
 
   @override
-  String get game02Description => 'Pop the balloons with the correct multiplication answers!';
+  String get game02Description =>
+      'Pop the balloons with the correct multiplication answers!';
 
   @override
   String game02BestScore(int score) {
@@ -150,7 +156,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get game03Title => 'Arithmetic Challenge';
 
   @override
-  String get game03Description => 'Move the number of balloons matching the answer!';
+  String get game03Description =>
+      'Move the number of balloons matching the answer!';
 
   @override
   String game03BestScore(int score) {
@@ -239,7 +246,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get game02ScreenIncorrectFeedback => 'Incorrect!';
 
   @override
-  String get game02ScreenStartMessage => 'Pop the balloon with the correct multiplication answer!';
+  String get game02ScreenStartMessage =>
+      'Pop the balloon with the correct multiplication answer!';
 
   @override
   String get game02ScreenStartButton => 'Start Game';
@@ -271,7 +279,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get game03ScreenDropPrompt => 'Drag matching balloons here!';
 
   @override
-  String get game03ScreenStartMessage => 'Move the number of balloons matching the answer!';
+  String get game03ScreenStartMessage =>
+      'Move the number of balloons matching the answer!';
 
   @override
   String get game03ScreenStartButton => 'Start Game';
@@ -291,7 +300,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get game04Title => 'Speed Challenge';
 
   @override
-  String get game04Description => 'Pop 100 balloons according to the color mission as fast as you can!';
+  String get game04Description =>
+      'Pop 100 balloons according to the color mission as fast as you can!';
 
   @override
   String game04BestTime(String time) {
@@ -308,7 +318,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get game04ScreenColorRule => 'Pop this color';
 
   @override
-  String get game04ScreenStartMessage => 'Complete the color mission by popping all 100 balloons as fast as you can!\nThe target color changes every 10 balloons.';
+  String get game04ScreenStartMessage =>
+      'Complete the color mission by popping all 100 balloons as fast as you can!\nThe target color changes every 10 balloons.';
 
   @override
   String get game04ScreenStartButton => 'Start Game';

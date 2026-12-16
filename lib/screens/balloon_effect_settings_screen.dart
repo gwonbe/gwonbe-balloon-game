@@ -15,10 +15,10 @@ class BalloonEffectSettingsScreen extends StatefulWidget {
 class _BalloonEffectSettingsScreenState extends State<BalloonEffectSettingsScreen> {
   int _type = AppConst.balloonEffectTypeConfetti;
   int _confettiMode = AppConst.confettiModeBasic;
-  int? _confettiColor;
   int? _confettiColor1;
   int? _confettiColor2;
   int? _confettiColor3;
+  int? _confettiColor4;
   int _animalSpecies = AppConst.animalSpeciesBear;
   int _animalColor = AppConst.balloonColors.first.toARGB32();
   int _animalSize = AppConst.animalSizeLv1;
@@ -36,25 +36,23 @@ class _BalloonEffectSettingsScreenState extends State<BalloonEffectSettingsScree
     final values = await Future.wait([
       GameStorage.getInt(GameStorage.balloonEffectType, defaultValue: AppConst.balloonEffectTypeConfetti),
       GameStorage.getConfettiMode(),
-      GameStorage.getInt(GameStorage.balloonEffectTypeConfettiColor, defaultValue: 0),
-      GameStorage.getInt(GameStorage.balloonEffectTypeConfettiColor1, defaultValue: 0),
-      GameStorage.getInt(GameStorage.balloonEffectTypeConfettiColor2, defaultValue: 0),
-      GameStorage.getInt(GameStorage.balloonEffectTypeConfettiColor3, defaultValue: 0),
+      GameStorage.getConfettiColors(),
       GameStorage.getInt(GameStorage.balloonEffectTypeAnimalSpecies, defaultValue: AppConst.animalSpeciesBear),
       GameStorage.getInt(GameStorage.balloonEffectTypeAnimalColor, defaultValue: AppConst.balloonColors.first.toARGB32()),
       GameStorage.getInt(GameStorage.balloonEffectTypeAnimalSize, defaultValue: AppConst.animalSizeLv1),
     ]);
     if (!mounted) return;
     setState(() {
-      _type = _valid(values[0], [AppConst.balloonEffectTypeConfetti, AppConst.balloonEffectTypeAnimal], AppConst.balloonEffectTypeConfetti);
-      _confettiMode = _valid(values[1], [AppConst.confettiModeBasic, AppConst.confettiModeRainbow, AppConst.confettiModeSelect], AppConst.confettiModeBasic);
-      _confettiColor = _validOptionalColor(values[2]);
-      _confettiColor1 = _validOptionalColor(values[3]);
-      _confettiColor2 = _validOptionalColor(values[4]);
-      _confettiColor3 = _validOptionalColor(values[5]);
-      _animalSpecies = _valid(values[6], [AppConst.animalSpeciesBear, AppConst.animalSpeciesRabbit, AppConst.animalSpeciesCat], AppConst.animalSpeciesBear);
-      _animalColor = _validColor(values[7]);
-      _animalSize = _valid(values[8], [AppConst.animalSizeLv1, AppConst.animalSizeLv2, AppConst.animalSizeLv3], AppConst.animalSizeLv1);
+      _type = _valid(values[0] as int, [AppConst.balloonEffectTypeConfetti, AppConst.balloonEffectTypeAnimal], AppConst.balloonEffectTypeConfetti);
+      _confettiMode = _valid(values[1] as int, [AppConst.confettiModeBasic, AppConst.confettiModeRainbow, AppConst.confettiModeSelect], AppConst.confettiModeBasic);
+      final colors = values[2] as List<int>;
+      _confettiColor1 = _validOptionalColor(colors[0]);
+      _confettiColor2 = _validOptionalColor(colors[1]);
+      _confettiColor3 = _validOptionalColor(colors[2]);
+      _confettiColor4 = _validOptionalColor(colors[3]);
+      _animalSpecies = _valid(values[3] as int, [AppConst.animalSpeciesBear, AppConst.animalSpeciesRabbit, AppConst.animalSpeciesCat], AppConst.animalSpeciesBear);
+      _animalColor = _validColor(values[4] as int);
+      _animalSize = _valid(values[5] as int, [AppConst.animalSizeLv1, AppConst.animalSizeLv2, AppConst.animalSizeLv3], AppConst.animalSizeLv1);
       _loading = false;
     });
   }
@@ -63,30 +61,32 @@ class _BalloonEffectSettingsScreenState extends State<BalloonEffectSettingsScree
   int _validColor(int? value, [int fallback = 0xFFE62169]) => value != null && (value >> 24) == 0xFF ? value : fallback;
   int? _validOptionalColor(int? value) => value != null && (value >> 24) == 0xFF ? value : null;
 
-  void _setConfettiColor(int slot, int? color) {
+  void _setConfettiColor(int colorNumber, int? color) {
     setState(() {
-      switch (slot) {
-        case 0:
-          _confettiColor = color;
-          if (color == null) {
-            _confettiColor1 = null;
-            _confettiColor2 = null;
-            _confettiColor3 = null;
-          }
-          break;
+      switch (colorNumber) {
         case 1:
           _confettiColor1 = color;
           if (color == null) {
             _confettiColor2 = null;
             _confettiColor3 = null;
+            _confettiColor4 = null;
           }
           break;
         case 2:
           _confettiColor2 = color;
-          if (color == null) _confettiColor3 = null;
+          if (color == null) {
+            _confettiColor3 = null;
+            _confettiColor4 = null;
+          }
           break;
         case 3:
           _confettiColor3 = color;
+          if (color == null) {
+            _confettiColor4 = null;
+          }
+          break;
+        case 4:
+          _confettiColor4 = color;
           break;
       }
     });
@@ -95,7 +95,7 @@ class _BalloonEffectSettingsScreenState extends State<BalloonEffectSettingsScree
   Future<void> _save() async {
     final l10n = AppLocalizations.of(context)!;
     if (_type == AppConst.balloonEffectTypeConfetti && _confettiMode == AppConst.confettiModeSelect) {
-      final colors = [_confettiColor, _confettiColor1, _confettiColor2, _confettiColor3];
+      final colors = [_confettiColor1, _confettiColor2, _confettiColor3, _confettiColor4];
       final selectedColors = colors.whereType<int>().toList();
       if (selectedColors.toSet().length != selectedColors.length) {
         await Fluttertoast.showToast(msg: l10n.balloonEffectDuplicateColorsMessage);
@@ -109,7 +109,7 @@ class _BalloonEffectSettingsScreenState extends State<BalloonEffectSettingsScree
         await Fluttertoast.showToast(msg: l10n.balloonEffectSelectColorNumberMessage(firstUnselectedIndex + 1));
         return;
       }
-      if (_confettiColor == null) {
+      if (_confettiColor1 == null) {
         await Fluttertoast.showToast(msg: l10n.balloonEffectSelectColorNumberMessage(1));
         return;
       }
@@ -118,10 +118,12 @@ class _BalloonEffectSettingsScreenState extends State<BalloonEffectSettingsScree
     await Future.wait([
       GameStorage.setInt(GameStorage.balloonEffectType, _type),
       GameStorage.setInt(GameStorage.balloonEffectTypeConfettiMode, _confettiMode),
-      GameStorage.setInt(GameStorage.balloonEffectTypeConfettiColor, _confettiColor ?? 0),
-      GameStorage.setInt(GameStorage.balloonEffectTypeConfettiColor1, _confettiColor1 ?? 0),
-      GameStorage.setInt(GameStorage.balloonEffectTypeConfettiColor2, _confettiColor2 ?? 0),
-      GameStorage.setInt(GameStorage.balloonEffectTypeConfettiColor3, _confettiColor3 ?? 0),
+      GameStorage.setConfettiColors([
+        _confettiColor1 ?? 0,
+        _confettiColor2 ?? 0,
+        _confettiColor3 ?? 0,
+        _confettiColor4 ?? 0,
+      ]),
       GameStorage.setInt(GameStorage.balloonEffectTypeAnimalSpecies, _animalSpecies),
       GameStorage.setInt(GameStorage.balloonEffectTypeAnimalColor, _animalColor),
       GameStorage.setInt(GameStorage.balloonEffectTypeAnimalSize, _animalSize),
@@ -184,10 +186,10 @@ class _BalloonEffectSettingsScreenState extends State<BalloonEffectSettingsScree
                       _choice(l10n.balloonEffectColorSelection, _confettiMode == AppConst.confettiModeSelect, () => setState(() => _confettiMode = AppConst.confettiModeSelect)),
                     ])),
                     if (_confettiMode == AppConst.confettiModeSelect) ...[
-                      _colorSlot(l10n.balloonEffectColor1, _confettiColor, (v) => _setConfettiColor(0, v)),
-                      _colorSlot(l10n.balloonEffectColor2, _confettiColor1, (v) => _setConfettiColor(1, v)),
-                      _colorSlot(l10n.balloonEffectColor3, _confettiColor2, (v) => _setConfettiColor(2, v)),
-                      _colorSlot(l10n.balloonEffectColor4, _confettiColor3, (v) => _setConfettiColor(3, v)),
+                      _colorSlot(l10n.balloonEffectColor1, _confettiColor1, (v) => _setConfettiColor(1, v)),
+                      _colorSlot(l10n.balloonEffectColor2, _confettiColor2, (v) => _setConfettiColor(2, v)),
+                      _colorSlot(l10n.balloonEffectColor3, _confettiColor3, (v) => _setConfettiColor(3, v)),
+                      _colorSlot(l10n.balloonEffectColor4, _confettiColor4, (v) => _setConfettiColor(4, v)),
                     ],
                   ] else ...[
                     _section(l10n.balloonEffectAnimalSpecies, Wrap(spacing: 8, children: [
