@@ -4,12 +4,15 @@ import 'dart:io';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 
 class AdmobService {
+  static String admobIdAndroid = 'ca-app-pub-3940256099942544/1033173712';
+  static String admobIdIos = 'ca-app-pub-3940256099942544/4411468910';
+
   static String? get interstitialAdUnitId {
     if (Platform.isAndroid) {
-      return 'ca-app-pub-3940256099942544/1033173712';
+      return admobIdAndroid;
     }
     if (Platform.isIOS) {
-      return 'ca-app-pub-3940256099942544/4411468910';
+      return admobIdIos;
     }
     return null;
   }
