@@ -12,7 +12,6 @@
   "balloonEffectSettingsTitle": "풍선 효과 설정",
   "balloonEffectTypeTitle": "효과 종류",
   "balloonEffectConfetti": "컨페티",
-  "balloonEffectAnimal": "동물",
   "balloonEffectConfettiMode": "컨페티 종류",
   "balloonEffectBasic": "기본",
   "balloonEffectSingle": "단일 색상",
@@ -33,10 +32,6 @@
       }
     }
   },
-  "balloonEffectAnimalSpecies": "동물 종류",
-  "balloonEffectBear": "곰돌이",
-  "balloonEffectRabbit": "토끼",
-  "balloonEffectCat": "고양이",
   "balloonEffectSize": "크기",
   "balloonEffectSave": "저장",
   "balloonEffectUnsavedTitle": "저장하시겠습니까?",

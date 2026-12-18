@@ -48,9 +48,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get balloonEffectConfetti => 'Confetti';
 
   @override
-  String get balloonEffectAnimal => 'Animal';
-
-  @override
   String get balloonEffectConfettiMode => 'Confetti style';
 
   @override
@@ -91,18 +88,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String balloonEffectSelectColorNumberMessage(int colorNumber) {
     return 'Please select color $colorNumber.';
   }
-
-  @override
-  String get balloonEffectAnimalSpecies => 'Animal';
-
-  @override
-  String get balloonEffectBear => 'Bear';
-
-  @override
-  String get balloonEffectRabbit => 'Rabbit';
-
-  @override
-  String get balloonEffectCat => 'Cat';
 
   @override
   String get balloonEffectSize => 'Size';

@@ -170,12 +170,6 @@ abstract class AppLocalizations {
   /// **'Confetti'**
   String get balloonEffectConfetti;
 
-  /// No description provided for @balloonEffectAnimal.
-  ///
-  /// In en, this message translates to:
-  /// **'Animal'**
-  String get balloonEffectAnimal;
-
   /// No description provided for @balloonEffectConfettiMode.
   ///
   /// In en, this message translates to:
@@ -253,30 +247,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Please select color {colorNumber}.'**
   String balloonEffectSelectColorNumberMessage(int colorNumber);
-
-  /// No description provided for @balloonEffectAnimalSpecies.
-  ///
-  /// In en, this message translates to:
-  /// **'Animal'**
-  String get balloonEffectAnimalSpecies;
-
-  /// No description provided for @balloonEffectBear.
-  ///
-  /// In en, this message translates to:
-  /// **'Bear'**
-  String get balloonEffectBear;
-
-  /// No description provided for @balloonEffectRabbit.
-  ///
-  /// In en, this message translates to:
-  /// **'Rabbit'**
-  String get balloonEffectRabbit;
-
-  /// No description provided for @balloonEffectCat.
-  ///
-  /// In en, this message translates to:
-  /// **'Cat'**
-  String get balloonEffectCat;
 
   /// No description provided for @balloonEffectSize.
   ///

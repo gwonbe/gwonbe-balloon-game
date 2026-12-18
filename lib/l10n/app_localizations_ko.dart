@@ -45,9 +45,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get balloonEffectConfetti => '컨페티';
 
   @override
-  String get balloonEffectAnimal => '동물';
-
-  @override
   String get balloonEffectConfettiMode => '컨페티 종류';
 
   @override
@@ -87,18 +84,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String balloonEffectSelectColorNumberMessage(int colorNumber) {
     return '색상 $colorNumber번을 선택해주세요';
   }
-
-  @override
-  String get balloonEffectAnimalSpecies => '동물 종류';
-
-  @override
-  String get balloonEffectBear => '곰돌이';
-
-  @override
-  String get balloonEffectRabbit => '토끼';
-
-  @override
-  String get balloonEffectCat => '고양이';
 
   @override
   String get balloonEffectSize => '크기';

@@ -23,9 +23,6 @@ class GameStorage {
   static const String balloonEffectTypeConfettiColor2 = 'balloonEffectTypeConfettiColor2';
   static const String balloonEffectTypeConfettiColor3 = 'balloonEffectTypeConfettiColor3';
   static const String balloonEffectTypeConfettiColor4 = 'balloonEffectTypeConfettiColor4';
-  static const String balloonEffectTypeAnimalSpecies = 'balloonEffectTypeAnimalSpecies';
-  static const String balloonEffectTypeAnimalColor = 'balloonEffectTypeAnimalColor';
-  static const String balloonEffectTypeAnimalSize = 'balloonEffectTypeAnimalSize';
 
   // ───────── 언어 ─────────
 

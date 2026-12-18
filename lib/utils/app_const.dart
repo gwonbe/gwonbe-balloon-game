@@ -16,16 +16,9 @@ class AppConst {
 
   // ───────── 풍선 터짐 효과 설정 ─────────
   static const int balloonEffectTypeConfetti = 1;
-  static const int balloonEffectTypeAnimal = 2;
   static const int confettiModeBasic = 1;
   static const int confettiModeRainbow = 2;
   static const int confettiModeSelect = 3;
-  static const int animalSpeciesBear = 1;
-  static const int animalSpeciesRabbit = 2;
-  static const int animalSpeciesCat = 3;
-  static const int animalSizeLv1 = 1;
-  static const int animalSizeLv2 = 2;
-  static const int animalSizeLv3 = 3;
 
   // ───────── 풍선 색상 (게임 공통 10색 팔레트) ─────────
   static const List<Color> balloonColors = [

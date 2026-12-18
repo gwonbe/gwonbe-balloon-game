@@ -12,7 +12,6 @@
   "balloonEffectSettingsTitle": "Balloon effect settings",
   "balloonEffectTypeTitle": "Effect type",
   "balloonEffectConfetti": "Confetti",
-  "balloonEffectAnimal": "Animal",
   "balloonEffectConfettiMode": "Confetti style",
   "balloonEffectBasic": "Basic",
   "balloonEffectSingle": "Single color",
@@ -33,10 +32,6 @@
       }
     }
   },
-  "balloonEffectAnimalSpecies": "Animal",
-  "balloonEffectBear": "Bear",
-  "balloonEffectRabbit": "Rabbit",
-  "balloonEffectCat": "Cat",
   "balloonEffectSize": "Size",
   "balloonEffectSave": "Save",
   "balloonEffectUnsavedTitle": "Save changes?",
