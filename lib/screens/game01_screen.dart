@@ -531,7 +531,7 @@ class _Game01ScreenState extends BaseGameState<Game01Screen>
         _random.nextDouble() * (kBalloonMaxSize - kBalloonMinSize);
     final double scaledSize = size * sizeMultiplier;
     final double speed = 130 + _random.nextDouble() * 60;
-    final bool sways = _score >= 10 && _random.nextDouble() < 0.35;
+    final bool sways = _random.nextBool();
     final double swayRange = sways ? size * (1 + _random.nextDouble() * 3) : 0;
     final double maxLeft = max(0, _screenSize.width - scaledSize);
     final double startX = _random.nextDouble() * maxLeft;
