@@ -9,6 +9,19 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get updateDialogTitle => 'A new version is here!';
+
+  @override
+  String get updateDialogMessage =>
+      'We\'ve improved the game based on your feedback. Would you like to update?';
+
+  @override
+  String get updateDialogLater => 'Later';
+
+  @override
+  String get updateDialogUpdate => 'Update';
+
+  @override
   String get settingsScreenTitle => 'Settings';
 
   @override

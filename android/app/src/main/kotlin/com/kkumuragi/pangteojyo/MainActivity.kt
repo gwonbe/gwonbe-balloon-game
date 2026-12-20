@@ -8,6 +8,9 @@ import android.os.VibratorManager
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.plugin.common.MethodChannel
+import com.google.android.play.core.appupdate.AppUpdateManagerFactory
+import com.google.android.play.core.install.model.AppUpdateType
+import com.google.android.play.core.install.model.UpdateAvailability
 
 class MainActivity : FlutterActivity() {
     @Suppress("DEPRECATION")
@@ -45,6 +48,38 @@ class MainActivity : FlutterActivity() {
                     result.success(null)
                 } catch (error: SecurityException) {
                     result.error("VIBRATION_DENIED", error.message, null)
+                }
+            }
+
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "pangteojyo/app_update")
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "checkForUpdate" -> {
+                        AppUpdateManagerFactory.create(this).appUpdateInfo
+                            .addOnSuccessListener { info ->
+                                result.success(
+                                    info.updateAvailability() == UpdateAvailability.UPDATE_AVAILABLE &&
+                                        info.isUpdateTypeAllowed(AppUpdateType.FLEXIBLE),
+                                )
+                            }
+                            .addOnFailureListener { error -> result.error("UPDATE_CHECK_FAILED", error.message, null) }
+                    }
+                    "startUpdate" -> {
+                        val manager = AppUpdateManagerFactory.create(this)
+                        manager.appUpdateInfo
+                            .addOnSuccessListener { info ->
+                                if (info.updateAvailability() == UpdateAvailability.UPDATE_AVAILABLE &&
+                                    info.isUpdateTypeAllowed(AppUpdateType.FLEXIBLE)
+                                ) {
+                                    manager.startUpdateFlowForResult(info, AppUpdateType.FLEXIBLE, this, 4107)
+                                    result.success(true)
+                                } else {
+                                    result.success(false)
+                                }
+                            }
+                            .addOnFailureListener { error -> result.error("UPDATE_START_FAILED", error.message, null) }
+                    }
+                    else -> result.notImplemented()
                 }
             }
     }

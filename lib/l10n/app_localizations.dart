@@ -98,6 +98,30 @@ abstract class AppLocalizations {
     Locale('ko'),
   ];
 
+  /// No description provided for @updateDialogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'A new version is here!'**
+  String get updateDialogTitle;
+
+  /// No description provided for @updateDialogMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'We\'ve improved the game based on your feedback. Would you like to update?'**
+  String get updateDialogMessage;
+
+  /// No description provided for @updateDialogLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Later'**
+  String get updateDialogLater;
+
+  /// No description provided for @updateDialogUpdate.
+  ///
+  /// In en, this message translates to:
+  /// **'Update'**
+  String get updateDialogUpdate;
+
   /// No description provided for @settingsScreenTitle.
   ///
   /// In en, this message translates to:

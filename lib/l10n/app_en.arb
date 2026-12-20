@@ -1,5 +1,9 @@
 {
   "@@locale": "en",
+  "updateDialogTitle": "A new version is here!",
+  "updateDialogMessage": "We've improved the game based on your feedback. Would you like to update?",
+  "updateDialogLater": "Later",
+  "updateDialogUpdate": "Update",
   "settingsScreenTitle": "Settings",
   "settingsLanguageTitle": "Language",
   "settingsSystemLanguage": "System Language",

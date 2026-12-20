@@ -1,5 +1,9 @@
 {
   "@@locale": "ko",
+  "updateDialogTitle": "새 버전 출시!",
+  "updateDialogMessage": "여러분의 의견을 반영해 게임을 개선했어요. 업데이트를 진행할까요?",
+  "updateDialogLater": "나중에",
+  "updateDialogUpdate": "업데이트",
   "settingsScreenTitle": "설정",
   "settingsLanguageTitle": "언어",
   "settingsSystemLanguage": "시스템 언어",

@@ -9,6 +9,18 @@ class AppLocalizationsKo extends AppLocalizations {
   AppLocalizationsKo([String locale = 'ko']) : super(locale);
 
   @override
+  String get updateDialogTitle => '새 버전 출시!';
+
+  @override
+  String get updateDialogMessage => '여러분의 의견을 반영해 게임을 개선했어요. 업데이트를 진행할까요?';
+
+  @override
+  String get updateDialogLater => '나중에';
+
+  @override
+  String get updateDialogUpdate => '업데이트';
+
+  @override
   String get settingsScreenTitle => '설정';
 
   @override
