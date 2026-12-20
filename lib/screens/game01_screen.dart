@@ -21,7 +21,7 @@ class Game01Screen extends StatefulWidget {
 /// 풍선을 놓치거나 폭탄에 닿아 이 횟수만큼 생명을 잃으면 게임 종료
 const int kMaxMiss = 3;
 
-/// 모든 단계 공통 풍선 크기 범위 (단계가 올라가도 크기는 그대로)
+/// 초기 단계 풍선 크기 범위. 후반 단계에서는 작아져 누르기 어려워진다.
 const double kBalloonMinSize = 45;
 const double kBalloonMaxSize = 75;
 
@@ -29,17 +29,18 @@ const double kBalloonMaxSize = 75;
 /// 실제 이동 속도(px/sec) = speed * 이 값
 const double _kSpeedScale = 1.875;
 
-/// 실제 풍선보다 터치 영역을 사방으로 20px씩 확장
-const double touchPadding = 20;
+/// 초기 단계에서 실제 풍선보다 터치 영역을 사방으로 확장
+const double touchPadding = 15;
 
 /// 풍선을 13개 터뜨릴 때마다 난이도가 한 단계 오른다.
-const int _kBalloonsPerDifficultyStage = 13;
+const int _kBalloonsPerDifficultyStage = 10;
 const int _kMaxDifficultyStage = 10;
 const double _kInitialBalloonSpawnInterval = 1.4;
 const double _kFinalBalloonSpawnInterval = 0.5;
 const double _kInitialBombSpawnInterval = 6.0;
 const double _kFinalBombSpawnInterval = 3.8;
-const double _kMaximumSpeedMultiplier = 1.72;
+const double _kMaximumSpeedMultiplier = 2.35;
+const double _kMinimumBalloonSizeMultiplier = 0.72;
 
 enum _GameStatus { ready, playing, gameOver }
 
@@ -47,11 +48,15 @@ enum _GameStatus { ready, playing, gameOver }
 
 class Balloon {
   final int id;
-  final double x; // 0.0 ~ 1.0 (가로 상대 위치)
+  double x; // 화면 기준 좌측 위치 (px)
   double y; // 세로 픽셀 위치 (위에서부터)
   final double size;
   final Color color;
   final double speed;
+  final bool sways;
+  final double swayRange;
+  final double swaySpeed;
+  double swayDirection;
   bool isPopping = false;
 
   Balloon({
@@ -61,6 +66,10 @@ class Balloon {
     required this.size,
     required this.color,
     required this.speed,
+    required this.sways,
+    required this.swayRange,
+    required this.swaySpeed,
+    required this.swayDirection,
   });
 }
 
@@ -330,8 +339,11 @@ class _Game01ScreenState extends BaseGameState<Game01Screen>
   ).toInt();
   double get _difficultySpeedMultiplier => min(
     _kMaximumSpeedMultiplier,
-    1 + (_difficultyStage - 1) * 0.08,
+    1 + (_difficultyStage - 1) * 0.15,
   ).toDouble();
+  double get _difficultyProgress =>
+      (_difficultyStage - 1) / (_kMaxDifficultyStage - 1);
+  double get _currentTouchPadding => touchPadding;
 
   _GameStatus _status = _GameStatus.ready;
   Size _screenSize = Size.zero;
@@ -437,6 +449,20 @@ class _Game01ScreenState extends BaseGameState<Game01Screen>
     // 풍선 속도는 기존 계산을 유지하고 폭탄도 같은 단계 속도 범위로 이동한다.
     for (final b in _balloons) {
       b.y -= b.speed * _kSpeedScale * _difficultySpeedMultiplier * dt;
+      if (b.sways) {
+        final double maxLeft = max(0, _screenSize.width - b.size);
+        final double boundary = b.swayDirection > 0
+            ? min(maxLeft, b.x + b.swayRange)
+            : max(0, b.x - b.swayRange);
+        final double nextX = b.x + b.swaySpeed * dt * b.swayDirection;
+        if ((b.swayDirection > 0 && nextX >= boundary) ||
+            (b.swayDirection < 0 && nextX <= boundary)) {
+          b.x = boundary;
+          b.swayDirection *= -1;
+        } else {
+          b.x = nextX;
+        }
+      }
     }
     for (final bomb in _bombs) {
       if (!bomb.isExploding) {
@@ -451,15 +477,17 @@ class _Game01ScreenState extends BaseGameState<Game01Screen>
     _bombs.removeWhere((bomb) => !bomb.isExploding && bomb.y + bomb.size < 0);
 
     // 일정 간격으로 풍선을 생성하고, 난이도 단계에 따라 간격을 완만하게 줄인다.
-    final double difficultyProgress =
-        (_difficultyStage - 1) / (_kMaxDifficultyStage - 1);
+    final double difficultyProgress = _difficultyProgress;
     final double balloonInterval =
         _kInitialBalloonSpawnInterval -
         (_kInitialBalloonSpawnInterval - _kFinalBalloonSpawnInterval) *
             difficultyProgress;
     while (_balloonSpawnElapsed >= balloonInterval) {
       _balloonSpawnElapsed -= balloonInterval;
-      _spawnBalloon();
+      final int count = _score >= 10 && _random.nextDouble() < 0.28 ? 2 : 1;
+      for (var i = 0; i < count; i++) {
+        _spawnBalloon();
+      }
     }
 
     final double bombInterval =
@@ -496,19 +524,30 @@ class _Game01ScreenState extends BaseGameState<Game01Screen>
   /// 풍선 생성 (프레임 루프 안에서 호출되므로 setState를 쓰지 않는다)
   void _spawnBalloon() {
     if (_screenSize == Size.zero) return;
+    final double sizeMultiplier =
+        1 - (1 - _kMinimumBalloonSizeMultiplier) * _difficultyProgress;
     final double size =
         kBalloonMinSize +
         _random.nextDouble() * (kBalloonMaxSize - kBalloonMinSize);
+    final double scaledSize = size * sizeMultiplier;
     final double speed = 130 + _random.nextDouble() * 60;
+    final bool sways = _score >= 10 && _random.nextDouble() < 0.35;
+    final double swayRange = sways ? size * (1 + _random.nextDouble() * 3) : 0;
+    final double maxLeft = max(0, _screenSize.width - scaledSize);
+    final double startX = _random.nextDouble() * maxLeft;
     _balloons.add(
       Balloon(
         id: _nextId++,
-        x: _random.nextDouble(), // 0.0~1.0
+        x: startX,
         y: _screenSize.height, // 화면 아래에서 시작
-        size: size,
+        size: scaledSize,
         color: AppConst
             .balloonColors[_random.nextInt(AppConst.balloonColors.length)],
         speed: speed,
+        sways: sways,
+        swayRange: swayRange,
+        swaySpeed: 45 + _random.nextDouble() * 75,
+        swayDirection: _random.nextBool() ? 1 : -1,
       ),
     );
   }
@@ -623,21 +662,17 @@ class _Game01ScreenState extends BaseGameState<Game01Screen>
   }
 
   Widget _buildBalloon(Balloon b) {
-    final double maxLeft = (_screenSize.width - b.size).clamp(
-      0,
-      double.infinity,
-    );
-    final double left = b.x * maxLeft;
+    final double left = b.x.clamp(0.0, max(0, _screenSize.width - b.size)).toDouble();
 
     return Positioned(
       key: ValueKey(b.id),
-      left: left - touchPadding,
-      top: b.y - touchPadding,
+      left: left - _currentTouchPadding,
+      top: b.y - _currentTouchPadding,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: () => _popBalloon(b),
         child: Padding(
-          padding: const EdgeInsets.all(touchPadding),
+          padding: EdgeInsets.all(_currentTouchPadding),
           child: AnimatedScale(
             scale: b.isPopping ? 1.45 : 1,
             duration: const Duration(milliseconds: 180),
