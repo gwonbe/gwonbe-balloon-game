@@ -38,6 +38,7 @@
   },
   "balloonEffectSize": "Size",
   "balloonEffectSave": "Save",
+  "balloonEffectSavedToast": "Balloon effect saved.",
   "balloonEffectUnsavedTitle": "Save changes?",
   "balloonEffectUnsavedMessage": "Would you like to save your balloon effect changes?",
   "balloonEffectKeepEditing": "Keep editing",

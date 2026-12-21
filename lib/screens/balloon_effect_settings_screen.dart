@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:fluttertoast/fluttertoast.dart';
+import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:pangteojyo/l10n/app_localizations.dart';
+import 'package:pangteojyo/service/admob_service.dart';
 import 'package:pangteojyo/utils/app_const.dart';
 import 'package:pangteojyo/utils/base_game_state.dart';
 import 'package:pangteojyo/utils/game_storage.dart';
@@ -22,6 +24,7 @@ class _BalloonEffectSettingsScreenState extends State<BalloonEffectSettingsScree
   bool _loading = true;
   bool _saving = false;
   bool _discarding = false;
+  bool _showingAd = false;
 
   @override
   void initState() {
@@ -115,7 +118,30 @@ class _BalloonEffectSettingsScreenState extends State<BalloonEffectSettingsScree
         _confettiColor4 ?? 0,
       ]),
     ]);
-    if (mounted) Navigator.of(context).pop();
+    final count = await GameStorage.incrementAdBalloonEffectCount();
+    final shouldShowAd = count >= 2 && await _hasNetworkConnection();
+    if (shouldShowAd) {
+      if (mounted) setState(() => _showingAd = true);
+      try {
+        await GameStorage.setInt(GameStorage.adBalloonEffectCountKey, 0);
+        await AdmobService.showAppOpenAd();
+      } finally {
+        if (mounted) setState(() => _showingAd = false);
+      }
+    }
+    if (mounted) {
+      await Fluttertoast.showToast(msg: l10n.balloonEffectSavedToast);
+      if (mounted) Navigator.of(context).pop();
+    }
+  }
+
+  Future<bool> _hasNetworkConnection() async {
+    try {
+      final connectivity = await Connectivity().checkConnectivity();
+      return connectivity.any((result) => result != ConnectivityResult.none);
+    } catch (_) {
+      return false;
+    }
   }
 
   Future<void> _confirmBack() async {
@@ -150,7 +176,8 @@ class _BalloonEffectSettingsScreenState extends State<BalloonEffectSettingsScree
     return PopScope<Object?>(
       canPop: false,
       onPopInvokedWithResult: (didPop, _) { if (!didPop) _confirmBack(); },
-      child: Scaffold(
+      child: Stack(children: [
+        Scaffold(
         backgroundColor: AppConst.bgColor,
         appBar: AppBar(
           backgroundColor: AppConst.bgColor,
@@ -182,13 +209,20 @@ class _BalloonEffectSettingsScreenState extends State<BalloonEffectSettingsScree
                 SafeArea(top: false, child: Padding(
                   padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
                   child: SizedBox(width: double.infinity, child: FilledButton(
-                    onPressed: _saving ? null : _save,
+                    onPressed: _saving || _showingAd ? null : _save,
                     style: FilledButton.styleFrom(backgroundColor: AppConst.mainColor, padding: const EdgeInsets.symmetric(vertical: 14)),
                     child: Text(l10n.balloonEffectSave),
                   )),
                 )),
               ]),
-      ),
+        ),
+        if (_showingAd) ...[
+          const Positioned.fill(
+            child: ModalBarrier(dismissible: false, color: Color(0x66000000)),
+          ),
+          const Center(child: CircularProgressIndicator()),
+        ],
+      ]),
     );
   }
 

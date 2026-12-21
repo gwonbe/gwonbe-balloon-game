@@ -1,30 +1,64 @@
 import 'dart:async';
-import 'dart:io';
 
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 
 class AdmobService {
-  static String admobIdAndroid = 'ca-app-pub-3940256099942544/1033173712';
-  static String admobIdIos = 'ca-app-pub-3940256099942544/4411468910';
+  static const String unitIdInterstitial = '';
+  static const String unitIdAppOpen = '';
 
-  static String? get interstitialAdUnitId {
-    if (Platform.isAndroid) {
-      return admobIdAndroid;
+  /// Loads and displays one app open ad. Returns false if it cannot be shown.
+  static Future<bool> showAppOpenAd() async {
+    final adUnitId = appOpenAdUnitId;
+
+    final AppOpenAd ad;
+    try {
+      ad = await _loadAppOpenAd(adUnitId);
+    } catch (_) {
+      return false;
     }
-    if (Platform.isIOS) {
-      return admobIdIos;
+
+    final completion = Completer<bool>();
+    ad.fullScreenContentCallback = FullScreenContentCallback<AppOpenAd>(
+      onAdDismissedFullScreenContent: (ad) {
+        ad.dispose();
+        if (!completion.isCompleted) completion.complete(true);
+      },
+      onAdFailedToShowFullScreenContent: (ad, error) {
+        ad.dispose();
+        if (!completion.isCompleted) completion.complete(false);
+      },
+    );
+    try {
+      await ad.show();
+    } catch (_) {
+      ad.dispose();
+      if (!completion.isCompleted) completion.complete(false);
     }
-    return null;
+    return completion.future;
+  }
+
+  static Future<AppOpenAd> _loadAppOpenAd(String adUnitId) {
+    final completer = Completer<AppOpenAd>();
+    AppOpenAd.load(
+      adUnitId: adUnitId,
+      request: const AdRequest(),
+      adLoadCallback: AppOpenAdLoadCallback(
+        onAdLoaded: (ad) {
+          if (!completer.isCompleted) completer.complete(ad);
+        },
+        onAdFailedToLoad: (error) {
+          if (!completer.isCompleted) completer.completeError(error);
+        },
+      ),
+    );
+    return completer.future;
   }
 
   /// Loads and displays one interstitial. Returns false if it cannot be shown.
   static Future<bool> showInterstitialAd() async {
-    final adUnitId = interstitialAdUnitId;
-    if (adUnitId == null) return false;
-
     final InterstitialAd ad;
     try {
-      ad = await _loadInterstitialAd(adUnitId);
+      ad = await _loadInterstitialAd(interstitialAdUnitId);
     } catch (_) {
       return false;
     }
@@ -66,4 +100,7 @@ class AdmobService {
     );
     return completer.future;
   }
+
+  static String get interstitialAdUnitId => unitIdInterstitial;
+  static String get appOpenAdUnitId => unitIdAppOpen;
 }

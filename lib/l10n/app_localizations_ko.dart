@@ -104,6 +104,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get balloonEffectSave => '저장';
 
   @override
+  String get balloonEffectSavedToast => '풍선 효과를 저장했습니다.';
+
+  @override
   String get balloonEffectUnsavedTitle => '저장하시겠습니까?';
 
   @override

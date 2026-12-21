@@ -6,6 +6,7 @@ class GameStorage {
   GameStorage._();
 
   static const String adCountKey = 'adCount';
+  static const String adBalloonEffectCountKey = 'adBalloonEffectCount';
 
   static const String bestScoreGame01 = 'bestScoreGame01';
   static const String bestScoreGame02 = 'bestScoreGame02';
@@ -76,6 +77,13 @@ class GameStorage {
     final prefs = await SharedPreferences.getInstance();
     final int next = (prefs.getInt(adCountKey) ?? 0) + 1;
     await prefs.setInt(adCountKey, next);
+    return next;
+  }
+
+  static Future<int> incrementAdBalloonEffectCount() async {
+    final prefs = await SharedPreferences.getInstance();
+    final next = (prefs.getInt(adBalloonEffectCountKey) ?? 0) + 1;
+    await prefs.setInt(adBalloonEffectCountKey, next);
     return next;
   }
 

@@ -109,6 +109,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get balloonEffectSave => 'Save';
 
   @override
+  String get balloonEffectSavedToast => 'Balloon effect saved.';
+
+  @override
   String get balloonEffectUnsavedTitle => 'Save changes?';
 
   @override

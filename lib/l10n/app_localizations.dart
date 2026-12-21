@@ -284,6 +284,12 @@ abstract class AppLocalizations {
   /// **'Save'**
   String get balloonEffectSave;
 
+  /// No description provided for @balloonEffectSavedToast.
+  ///
+  /// In en, this message translates to:
+  /// **'Balloon effect saved.'**
+  String get balloonEffectSavedToast;
+
   /// No description provided for @balloonEffectUnsavedTitle.
   ///
   /// In en, this message translates to:

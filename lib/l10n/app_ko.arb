@@ -38,6 +38,7 @@
   },
   "balloonEffectSize": "크기",
   "balloonEffectSave": "저장",
+  "balloonEffectSavedToast": "풍선 효과를 저장했습니다.",
   "balloonEffectUnsavedTitle": "저장하시겠습니까?",
   "balloonEffectUnsavedMessage": "변경한 풍선 효과 설정을 저장할까요?",
   "balloonEffectKeepEditing": "계속 편집",
