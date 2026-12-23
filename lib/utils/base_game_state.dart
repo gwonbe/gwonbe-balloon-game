@@ -147,10 +147,14 @@ abstract class BaseGameState<T extends StatefulWidget> extends State<T> with Wid
       final int count = await GameStorage.getAdCount();
       if (count >= kAdThreshold && await _hasNetworkConnection()) {
         adFlowStarted = true;
-        await GameStorage.setAdCount(0);
+        bool adShown = false;
         for (int attempt = 0; attempt < 3; attempt++) {
-          if (await AdmobService.showInterstitialAd()) break;
+          if (await AdmobService.showInterstitialAd()) {
+            adShown = true;
+            break;
+          }
         }
+        await GameStorage.setAdCount(adShown ? 0 : count + 1);
       }
       _adShownForResult = true;
     } catch (_) {

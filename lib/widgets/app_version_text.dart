@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
@@ -22,10 +23,12 @@ class AppVersionText extends StatelessWidget {
 
         final info = snapshot.data!;
 
-        final formattedVersion = info.version
+        var formattedVersion = info.version
           .split('.')
           .map((part) => part.padLeft(2, '0'))
           .join('.');
+
+        if (kDebugMode) formattedVersion = "D: $formattedVersion";
 
         return Text(
           formattedVersion,

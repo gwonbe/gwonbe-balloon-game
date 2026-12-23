@@ -30,9 +30,8 @@ const double kBalloonMaxSize = 75;
 const double _kSpeedScale = 1.875;
 
 /// 초기 단계에서 실제 풍선보다 터치 영역을 사방으로 확장
-const double touchPadding = 15;
+const double touchPadding = 20;
 
-/// 풍선을 13개 터뜨릴 때마다 난이도가 한 단계 오른다.
 const int _kBalloonsPerDifficultyStage = 10;
 const int _kMaxDifficultyStage = 10;
 const double _kInitialBalloonSpawnInterval = 1.4;
@@ -48,12 +47,13 @@ enum _GameStatus { ready, playing, gameOver }
 
 class Balloon {
   final int id;
-  double x; // 화면 기준 좌측 위치 (px)
-  double y; // 세로 픽셀 위치 (위에서부터)
+  double x;
+  double y;
   final double size;
   final Color color;
   final double speed;
   final bool sways;
+  final double swayCenterX;
   final double swayRange;
   final double swaySpeed;
   double swayDirection;
@@ -67,6 +67,7 @@ class Balloon {
     required this.color,
     required this.speed,
     required this.sways,
+    required this.swayCenterX,
     required this.swayRange,
     required this.swaySpeed,
     required this.swayDirection,
@@ -198,22 +199,14 @@ class _ExplosionPainter extends CustomPainter {
           base.dy - tangent.dy * halfWidth,
         )
         ..quadraticBezierTo(
-          center.dx +
-              direction.dx * curveRadius -
-              tangent.dx * halfWidth * 0.45,
-          center.dy +
-              direction.dy * curveRadius -
-              tangent.dy * halfWidth * 0.45,
+          center.dx + direction.dx * curveRadius - tangent.dx * halfWidth * 0.45,
+          center.dy + direction.dy * curveRadius - tangent.dy * halfWidth * 0.45,
           tip.dx,
           tip.dy,
         )
         ..quadraticBezierTo(
-          center.dx +
-              direction.dx * curveRadius +
-              tangent.dx * halfWidth * 0.45,
-          center.dy +
-              direction.dy * curveRadius +
-              tangent.dy * halfWidth * 0.45,
+          center.dx + direction.dx * curveRadius + tangent.dx * halfWidth * 0.45,
+          center.dy + direction.dy * curveRadius + tangent.dy * halfWidth * 0.45,
           base.dx + tangent.dx * halfWidth,
           base.dy + tangent.dy * halfWidth,
         )
@@ -221,9 +214,7 @@ class _ExplosionPainter extends CustomPainter {
       canvas.drawPath(
         flame,
         Paint()
-          ..color =
-              (i.isEven ? const Color(0xFFFF5722) : const Color(0xFFFF9800))
-                  .withValues(alpha: fade),
+          ..color = (i.isEven ? const Color(0xFFFF5722) : const Color(0xFFFF9800)).withValues(alpha: fade),
       );
     }
 
@@ -280,9 +271,7 @@ class _ConfettiPainter extends CustomPainter {
 
     for (int i = 0; i < 32; i++) {
       final int spreadTier = i % 4;
-      final int colorIndex = colors.length <= 4
-          ? min(colors.length - 1, 3 - spreadTier)
-          : i % colors.length;
+      final int colorIndex = colors.length <= 4 ? min(colors.length - 1, 3 - spreadTier) : i % colors.length;
       paint.color = colors[colorIndex].withValues(alpha: fade);
       final double angle = -pi / 2 + (2 * pi * i / 32);
       final double distance = size.shortestSide * (0.28 + spreadTier * 0.045);
@@ -333,30 +322,23 @@ class _Game01ScreenState extends BaseGameState<Game01Screen>
   double _bombSpawnElapsed = 0;
   int _score = 0;
   int _lives = kMaxMiss;
-  int get _difficultyStage => min(
-    _kMaxDifficultyStage,
-    1 + (_score ~/ _kBalloonsPerDifficultyStage),
-  ).toInt();
-  double get _difficultySpeedMultiplier => min(
-    _kMaximumSpeedMultiplier,
-    1 + (_difficultyStage - 1) * 0.15,
-  ).toDouble();
-  double get _difficultyProgress =>
-      (_difficultyStage - 1) / (_kMaxDifficultyStage - 1);
+  int get _difficultyStage => min(_kMaxDifficultyStage, 1 + (_score ~/ _kBalloonsPerDifficultyStage),).toInt();
+  double get _difficultySpeedMultiplier => min(_kMaximumSpeedMultiplier, 1 + (_difficultyStage - 1) * 0.15,).toDouble();
+  double get _difficultyProgress => (_difficultyStage - 1) / (_kMaxDifficultyStage - 1);
   double get _currentTouchPadding => touchPadding;
-
   _GameStatus _status = _GameStatus.ready;
   Size _screenSize = Size.zero;
   bool _balloonEffectEnabled = true;
   int _balloonEffectType = AppConst.balloonEffectTypeConfetti;
   int _confettiMode = AppConst.confettiModeBasic;
   List<Color> _confettiColors = const [];
+  late final Future<void> _balloonEffectSettingsLoaded;
 
   @override
   void initState() {
     super.initState();
     _ticker = createTicker(_onTick);
-    _loadBalloonEffectSettings();
+    _balloonEffectSettingsLoaded = _loadBalloonEffectSettings();
   }
 
   Future<void> _loadBalloonEffectSettings() async {
@@ -370,9 +352,11 @@ class _Game01ScreenState extends BaseGameState<Game01Screen>
     _balloonEffectEnabled = settings[0] as bool;
     _balloonEffectType = settings[1] as int;
     _confettiMode = settings[2] as int;
+    // SharedPreferences stores the selected palette as ARGB ints. Keep valid
+    // opaque colors and ignore only the zero values used for empty slots.
     _confettiColors = (settings[3] as List<int>)
-        .where((value) => value != 0 && (value >> 24) == 0xFF)
-        .map(Color.new)
+        .where((value) => value != 0)
+        .map((value) => Color(value))
         .toList();
   }
 
@@ -415,7 +399,9 @@ class _Game01ScreenState extends BaseGameState<Game01Screen>
 
   // ───────── 게임 로직 ─────────
 
-  void _startGame() {
+  Future<void> _startGame() async {
+    await _balloonEffectSettingsLoaded;
+    if (!mounted) return;
     cancelAllTimers();
 
     setState(() {
@@ -439,9 +425,7 @@ class _Game01ScreenState extends BaseGameState<Game01Screen>
     if (_status != _GameStatus.playing) return;
 
     // 프레임 간격(초). 앱이 잠깐 멈췄다 돌아왔을 때 풍선이 튀지 않도록 상한을 둔다.
-    final double dt = ((elapsed - _lastTick).inMicroseconds / 1e6)
-        .clamp(0.0, 0.05)
-        .toDouble();
+    final double dt = ((elapsed - _lastTick).inMicroseconds / 1e6).clamp(0.0, 0.05).toDouble();
     _lastTick = elapsed;
     _balloonSpawnElapsed += dt;
     _bombSpawnElapsed += dt;
@@ -451,12 +435,11 @@ class _Game01ScreenState extends BaseGameState<Game01Screen>
       b.y -= b.speed * _kSpeedScale * _difficultySpeedMultiplier * dt;
       if (b.sways) {
         final double maxLeft = max(0, _screenSize.width - b.size);
-        final double boundary = b.swayDirection > 0
-            ? min(maxLeft, b.x + b.swayRange)
-            : max(0, b.x - b.swayRange);
+        final double leftBoundary = max(0, b.swayCenterX - b.swayRange);
+        final double rightBoundary = min(maxLeft, b.swayCenterX + b.swayRange);
+        final double boundary = b.swayDirection > 0 ? rightBoundary : leftBoundary;
         final double nextX = b.x + b.swaySpeed * dt * b.swayDirection;
-        if ((b.swayDirection > 0 && nextX >= boundary) ||
-            (b.swayDirection < 0 && nextX <= boundary)) {
+        if ((b.swayDirection > 0 && nextX >= boundary) || (b.swayDirection < 0 && nextX <= boundary)) {
           b.x = boundary;
           b.swayDirection *= -1;
         } else {
@@ -478,10 +461,7 @@ class _Game01ScreenState extends BaseGameState<Game01Screen>
 
     // 일정 간격으로 풍선을 생성하고, 난이도 단계에 따라 간격을 완만하게 줄인다.
     final double difficultyProgress = _difficultyProgress;
-    final double balloonInterval =
-        _kInitialBalloonSpawnInterval -
-        (_kInitialBalloonSpawnInterval - _kFinalBalloonSpawnInterval) *
-            difficultyProgress;
+    final double balloonInterval = _kInitialBalloonSpawnInterval - (_kInitialBalloonSpawnInterval - _kFinalBalloonSpawnInterval) * difficultyProgress;
     while (_balloonSpawnElapsed >= balloonInterval) {
       _balloonSpawnElapsed -= balloonInterval;
       final int count = _score >= 10 && _random.nextDouble() < 0.28 ? 2 : 1;
@@ -490,10 +470,7 @@ class _Game01ScreenState extends BaseGameState<Game01Screen>
       }
     }
 
-    final double bombInterval =
-        _kInitialBombSpawnInterval -
-        (_kInitialBombSpawnInterval - _kFinalBombSpawnInterval) *
-            difficultyProgress;
+    final double bombInterval = _kInitialBombSpawnInterval - (_kInitialBombSpawnInterval - _kFinalBombSpawnInterval) * difficultyProgress;
     while (_bombSpawnElapsed >= bombInterval) {
       _bombSpawnElapsed -= bombInterval;
       _spawnBomb();
@@ -524,27 +501,25 @@ class _Game01ScreenState extends BaseGameState<Game01Screen>
   /// 풍선 생성 (프레임 루프 안에서 호출되므로 setState를 쓰지 않는다)
   void _spawnBalloon() {
     if (_screenSize == Size.zero) return;
-    final double sizeMultiplier =
-        1 - (1 - _kMinimumBalloonSizeMultiplier) * _difficultyProgress;
-    final double size =
-        kBalloonMinSize +
-        _random.nextDouble() * (kBalloonMaxSize - kBalloonMinSize);
+    final double sizeMultiplier = 1 - (1 - _kMinimumBalloonSizeMultiplier) * _difficultyProgress;
+    final double size = kBalloonMinSize + _random.nextDouble() * (kBalloonMaxSize - kBalloonMinSize);
     final double scaledSize = size * sizeMultiplier;
     final double speed = 130 + _random.nextDouble() * 60;
     final bool sways = _random.nextBool();
-    final double swayRange = sways ? size * (1 + _random.nextDouble() * 3) : 0;
+    // 생성 위치를 중심으로 좌우 각각 풍선 크기 1배 이내에서 왕복한다.
+    final double swayRange = sways ? scaledSize : 0;
     final double maxLeft = max(0, _screenSize.width - scaledSize);
     final double startX = _random.nextDouble() * maxLeft;
     _balloons.add(
       Balloon(
         id: _nextId++,
         x: startX,
-        y: _screenSize.height, // 화면 아래에서 시작
+        y: _screenSize.height,
         size: scaledSize,
-        color: AppConst
-            .balloonColors[_random.nextInt(AppConst.balloonColors.length)],
+        color: AppConst.balloonColors[_random.nextInt(AppConst.balloonColors.length)],
         speed: speed,
         sways: sways,
+        swayCenterX: startX,
         swayRange: swayRange,
         swaySpeed: 45 + _random.nextDouble() * 75,
         swayDirection: _random.nextBool() ? 1 : -1,
@@ -572,13 +547,14 @@ class _Game01ScreenState extends BaseGameState<Game01Screen>
     if (_balloonEffectEnabled && _balloonEffectType == AppConst.balloonEffectTypeConfetti) {
       _confettiBursts.add(_ConfettiBurst(
         id: balloon.id,
-        centerX: balloon.x * (_screenSize.width - balloon.size) + balloon.size / 2,
+        centerX: balloon.x + balloon.size / 2,
         centerY: balloon.y + balloon.size * 0.46,
         balloonSize: balloon.size,
         colors: switch (_confettiMode) {
           AppConst.confettiModeBasic => [balloon.color],
           AppConst.confettiModeRainbow => AppConst.balloonColors,
-          _ => _confettiColors.isEmpty ? [AppConst.mainColor] : _confettiColors,
+          AppConst.confettiModeSelect => _confettiColors.isEmpty ? [AppConst.mainColor] : _confettiColors,
+          _ => [balloon.color],
         },
       ));
     }
@@ -705,7 +681,8 @@ class _Game01ScreenState extends BaseGameState<Game01Screen>
       height: height,
       child: IgnorePointer(
         child: TweenAnimationBuilder<double>(
-          tween: Tween(begin: 0, end: 1),
+          key: ValueKey('confetti-animation-${burst.id}'),
+          tween: Tween<double>(begin: 0, end: 1),
           duration: const Duration(milliseconds: 520),
           onEnd: () {
             _confettiBursts.removeWhere((item) => item.id == burst.id);
@@ -718,9 +695,7 @@ class _Game01ScreenState extends BaseGameState<Game01Screen>
   }
 
   Widget _buildBomb(Bomb bomb) {
-    final double maxLeft = (_screenSize.width - bomb.size)
-        .clamp(0, double.infinity)
-        .toDouble();
+    final double maxLeft = (_screenSize.width - bomb.size).clamp(0, double.infinity).toDouble();
     final double effectSize = bomb.size * 2.5;
     return Positioned(
       key: ValueKey('bomb-${bomb.id}'),
@@ -746,8 +721,7 @@ class _Game01ScreenState extends BaseGameState<Game01Screen>
                   children: [
                     if (bomb.isExploding)
                       Positioned(
-                        left:
-                            -(effectSize - (bomb.size + touchPadding * 2)) / 2,
+                        left: -(effectSize - (bomb.size + touchPadding * 2)) / 2,
                         top: -(effectSize - (bomb.size + touchPadding * 2)) / 2,
                         width: effectSize,
                         height: effectSize,
@@ -789,9 +763,7 @@ class _Game01ScreenState extends BaseGameState<Game01Screen>
               child: Icon(
                 Icons.favorite_rounded,
                 size: 32,
-                color: i >= kMaxMiss - _lives
-                    ? AppConst.infoChipIcon
-                    : Colors.transparent,
+                color: i >= kMaxMiss - _lives ? AppConst.infoChipIcon : Colors.transparent,
               ),
             ),
         ],

@@ -123,8 +123,12 @@ class _BalloonEffectSettingsScreenState extends State<BalloonEffectSettingsScree
     if (shouldShowAd) {
       if (mounted) setState(() => _showingAd = true);
       try {
-        await GameStorage.setInt(GameStorage.adBalloonEffectCountKey, 0);
-        await AdmobService.showAppOpenAd();
+        final adShown = await AdmobService.showAppOpenAd();
+        if (adShown) {
+          await GameStorage.setInt(GameStorage.adBalloonEffectCountKey, 0);
+        } else {
+          await GameStorage.incrementAdBalloonEffectCount();
+        }
       } finally {
         if (mounted) setState(() => _showingAd = false);
       }
