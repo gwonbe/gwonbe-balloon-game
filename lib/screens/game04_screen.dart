@@ -120,25 +120,17 @@ class _Game04ScreenState extends BaseGameState<Game04Screen> {
   }
 
   void _createGame() {
-    final List<Color> targetColors = [...AppConst.balloonColors]
-      ..shuffle(_random);
+    final List<Color> targetColors = [...AppConst.balloonColors]..shuffle(_random);
     _rules = [for (final color in targetColors) _TargetRule.color(color)];
-
-    // 현재 단계의 풍선 묶음이 나머지 묶음보다 위에 쌓이도록 순서를 뒤집어 배치한다.
-    final List<List<_Balloon>> batches = [];
-    int id = 0;
-    for (final rule in _rules) {
-      batches.add([
-        for (int i = 0; i < _kBalloonBatchSize; i++)
-          _Balloon(
-            id: id++,
-            x: _random.nextDouble(),
-            y: _random.nextDouble(),
-            color: rule.color,
-          ),
-      ]);
-    }
-    _balloons = batches.reversed.expand((batch) => batch).toList();
+    // 현재 단계 풍선 묶음이 위에 오도록 색상 순서를 뒤집어 배치한다.
+    final List<Color> balloonColors = [
+      for (final color in _rules.reversed)
+        for (int i = 0; i < _kBalloonBatchSize; i++) color.color,
+    ];
+    _balloons = [
+      for (int id = 0; id < _kBalloonCount; id++)
+        _Balloon(id: id, x: _random.nextDouble(), y: _random.nextDouble(), color: balloonColors[id]),
+    ];
   }
 
   void _onTapBalloon(_Balloon balloon) {

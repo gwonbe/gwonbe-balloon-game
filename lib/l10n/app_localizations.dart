@@ -197,7 +197,7 @@ abstract class AppLocalizations {
   /// No description provided for @balloonEffectConfettiMode.
   ///
   /// In en, this message translates to:
-  /// **'Confetti style'**
+  /// **'Confetti theme'**
   String get balloonEffectConfettiMode;
 
   /// No description provided for @balloonEffectBasic.

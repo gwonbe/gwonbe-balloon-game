@@ -61,7 +61,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get balloonEffectConfetti => 'Confetti';
 
   @override
-  String get balloonEffectConfettiMode => 'Confetti style';
+  String get balloonEffectConfettiMode => 'Confetti theme';
 
   @override
   String get balloonEffectBasic => 'Basic';

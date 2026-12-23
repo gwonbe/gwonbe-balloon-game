@@ -352,8 +352,6 @@ class _Game01ScreenState extends BaseGameState<Game01Screen>
     _balloonEffectEnabled = settings[0] as bool;
     _balloonEffectType = settings[1] as int;
     _confettiMode = settings[2] as int;
-    // SharedPreferences stores the selected palette as ARGB ints. Keep valid
-    // opaque colors and ignore only the zero values used for empty slots.
     _confettiColors = (settings[3] as List<int>)
         .where((value) => value != 0)
         .map((value) => Color(value))

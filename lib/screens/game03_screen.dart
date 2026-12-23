@@ -164,7 +164,7 @@ class _Game03ScreenState extends BaseGameState<Game03Screen> {
   late List<Color> _gridColors;
   late List<bool> _gridActive;
   late List<bool> _gridPopped;
-  late List<Offset> _gridPositions;
+  final Map<int, Offset> _movedGridPositions = {};
   final GlobalKey _gridKey = GlobalKey();
   final List<int> _placedBalloons = [];
   bool _submitted = false;
@@ -233,13 +233,7 @@ class _Game03ScreenState extends BaseGameState<Game03Screen> {
     _gridColors = _round.buildGridColors(_random);
     _gridActive = List<bool>.filled(_kGridCount, true);
     _gridPopped = List<bool>.filled(_kGridCount, false);
-    _gridPositions = List.generate(
-      _kGridCount,
-      (i) => Offset(
-        ((i % _kGridColumns) + 0.5) / _kGridColumns,
-        ((i ~/ _kGridColumns) + 0.5) / _kGridColumns,
-      ),
-    );
+    _movedGridPositions.clear();
     _placedBalloons.clear();
     _submitted = false;
     _pendingNext = false;
@@ -294,15 +288,11 @@ class _Game03ScreenState extends BaseGameState<Game03Screen> {
   }
 
   void _onDropBalloon(int index) {
-    if (_status != _GameStatus.playing || isPaused) return;
-    if (_feedbackText != null || _submitted || !_gridActive[index]) {
-      return;
-    }
+    if (_status != _GameStatus.playing || isPaused || _feedbackText != null || _submitted || !_gridActive[index]) return;
     setState(() {
       _gridActive[index] = false;
       _placedBalloons.add(index);
     });
-
   }
 
   void _returnBalloonToGrid(int index, Offset globalOffset, double size) {
@@ -313,12 +303,19 @@ class _Game03ScreenState extends BaseGameState<Game03Screen> {
     setState(() {
       _placedBalloons.remove(index);
       _gridActive[index] = true;
-      _gridPositions[index] = Offset(
-        ((local.dx + size / 2) / box.size.width).clamp(0.0, 1.0),
-        ((local.dy + size * 0.65) / box.size.height).clamp(0.0, 1.0),
-      );
+      _movedGridPositions[index] = _positionForBalloon(local, size, box.size);
     });
   }
+
+  Offset _positionForBalloon(Offset local, double size, Size bounds) => Offset(
+    ((local.dx + size / 2) / bounds.width).clamp(0.0, 1.0),
+    ((local.dy + size * 0.65) / bounds.height).clamp(0.0, 1.0),
+  );
+
+  Offset _gridPosition(int index) => _movedGridPositions[index] ?? Offset(
+    ((index % _kGridColumns) + 0.5) / _kGridColumns,
+    ((index ~/ _kGridColumns) + 0.5) / _kGridColumns,
+  );
 
   void _checkAnswer() {
     if (_status != _GameStatus.playing || isPaused || _feedbackText != null || _submitted) return;
@@ -328,26 +325,24 @@ class _Game03ScreenState extends BaseGameState<Game03Screen> {
       _showFeedback(false);
       return;
     }
+    setState(() {
+      _score++;
+      _pendingNext = true;
+      _submitted = true;
+      for (int i = 0; i < _kGridCount; i++) {
+        if (_gridActive[i]) _gridPopped[i] = true;
+      }
+    });
+
+    _showFeedback(true);
+    _timers.once('next-round', _kNextRoundDelay, () {
+      if (!mounted || _status != _GameStatus.playing || isPaused) return;
+      _timers.cancel('feedback');
       setState(() {
-        _score++;
-        _pendingNext = true;
-        _submitted = true;
-        for (int i = 0; i < _kGridCount; i++) {
-          if (_gridActive[i]) _gridPopped[i] = true;
-        }
+        _feedbackText = null;
+        _prepareNextRound();
       });
-
-      _showFeedback(true);
-
-      _timers.once('next-round', _kNextRoundDelay, () {
-        if (!mounted || _status != _GameStatus.playing || isPaused) return;
-
-        _timers.cancel('feedback');
-        setState(() {
-          _feedbackText = null;
-          _prepareNextRound();
-        });
-      });
+    });
   }
 
   @override
@@ -458,8 +453,8 @@ class _Game03ScreenState extends BaseGameState<Game03Screen> {
             for (int index = 0; index < _kGridCount; index++)
               if (_gridActive[index] || _gridPopped[index])
                 Positioned(
-                  left: _gridPositions[index].dx * constraints.maxWidth - size / 2,
-                  top: _gridPositions[index].dy * constraints.maxHeight - size * 0.65,
+                  left: _gridPosition(index).dx * constraints.maxWidth - size / 2,
+                  top: _gridPosition(index).dy * constraints.maxHeight - size * 0.65,
                   child: AnimatedScale(
                     scale: _gridPopped[index] ? 1.3 : 1,
                     duration: const Duration(milliseconds: 180),
@@ -477,10 +472,7 @@ class _Game03ScreenState extends BaseGameState<Game03Screen> {
                                 final box = _gridKey.currentContext?.findRenderObject() as RenderBox?;
                                 if (box == null) return;
                                 final local = box.globalToLocal(details.offset);
-                                setState(() => _gridPositions[index] = Offset(
-                                  ((local.dx + size / 2) / box.size.width).clamp(0.0, 1.0),
-                                  ((local.dy + size * 0.65) / box.size.height).clamp(0.0, 1.0),
-                                ));
+                                setState(() => _movedGridPositions[index] = _positionForBalloon(local, size, box.size));
                               },
                               child: LabeledBalloon(size: size, color: _gridColors[index], label: '', withShadow: true),
                             )
