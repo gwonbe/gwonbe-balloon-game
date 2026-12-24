@@ -119,7 +119,7 @@ class _GameListScreenState extends State<GameListScreen> {
           color: AppConst.game04Color,
           builder: (context) => const Game04Screen(),
           bestScoreKey: GameStorage.bestScoreGame04,
-          bestTextBuilder: (best) => Util.formatElapsedTime(best, locale: l10n.localeName),
+          bestTextBuilder: (best) => Util.formatRecordTime(best, locale: l10n.localeName),
         ),
     ];
   }
