@@ -18,41 +18,47 @@ class Game01Screen extends StatefulWidget {
 
 // ───────── 상수 / 설정 ─────────
 
-/// 풍선을 놓치거나 폭탄에 닿아 이 횟수만큼 생명을 잃으면 게임 종료
-const int kMaxMiss = 3;
+const double touchPadding = 20; // 풍선 및 폭탄 터치 판정 여유 공간
+const int kMaxMiss = 3; // 게임에서 허용되는 최대 미스 횟수
 
-/// 초기 단계 풍선 크기 범위. 후반 단계에서는 작아져 누르기 어려워진다.
-const double kBalloonMinSize = 45;
-const double kBalloonMaxSize = 75;
+// 풍선 크기 설정
+const double kBalloonMinSize = 45; // 풍선의 최소 크기
+const double kBalloonMaxSize = 75; // 풍선의 최대 크기
+const double _kMinimumBalloonSizeMultiplier = 0.72; // 최고 난이도에서 풍선 크기 감소 비율
 
-/// 기존 동작(프레임당 speed * 0.03, 16ms 간격)과 같은 체감 속도를 유지하기 위한 배율.
-/// 실제 이동 속도(px/sec) = speed * 이 값
-const double _kSpeedScale = 1.875;
+// 난이도 설정
+const int _kBalloonsPerDifficultyStage = 10; // 난이도 단계가 상승하는 데 필요한 풍선 획득 개수
+const int _kMaxDifficultyStage = 10; // 최대 난이도 단계
+const double _kMaximumSpeedMultiplier = 2.35; // 난이도에 따른 최대 이동 속도 배율
+const double _kSpeedScale = 1.875; // 풍선과 폭탄의 기본 이동 속도 배율
 
-/// 초기 단계에서 실제 풍선보다 터치 영역을 사방으로 확장
-const double touchPadding = 20;
+// 풍선 생성 간격 설정
+const double _kInitialBalloonSpawnInterval = 1.4; // 게임 시작 시 풍선 생성 간격(초)
+const double _kFinalBalloonSpawnInterval = 0.5; // 최고 난이도에서 풍선 생성 간격(초)
 
-const int _kBalloonsPerDifficultyStage = 10;
-const int _kMaxDifficultyStage = 10;
-const double _kInitialBalloonSpawnInterval = 1.4;
-const double _kFinalBalloonSpawnInterval = 0.5;
-const double _kInitialBombSpawnInterval = 6.0;
-const double _kFinalBombSpawnInterval = 3.8;
-const double _kMaximumSpeedMultiplier = 2.35;
-const double _kMinimumBalloonSizeMultiplier = 0.72;
+// 폭탄 생성 간격 설정
+const double _kInitialBombSpawnInterval = 6.0; // 게임 시작 시 폭탄 생성 간격(초)
+const double _kFinalBombSpawnInterval = 3.8; // 최고 난이도에서 폭탄 생성 간격(초)
 
+// 게임 상태
 enum _GameStatus { ready, playing, gameOver }
+enum BalloonMovement { straight, zigzag }
+
+sealed class Game01Item {
+  int get id;
+}
 
 // ───────── 모델 ─────────
 
-class Balloon {
+class Balloon extends Game01Item {
+  @override
   final int id;
   double x;
   double y;
   final double size;
   final Color color;
   final double speed;
-  final bool sways;
+  final BalloonMovement movement;
   final double swayCenterX;
   final double swayRange;
   final double swaySpeed;
@@ -66,7 +72,7 @@ class Balloon {
     required this.size,
     required this.color,
     required this.speed,
-    required this.sways,
+    required this.movement,
     required this.swayCenterX,
     required this.swayRange,
     required this.swaySpeed,
@@ -74,9 +80,10 @@ class Balloon {
   });
 }
 
-class Bomb {
+class Bomb extends Game01Item {
+  @override
   final int id;
-  final double x;
+  double x;
   double y;
   final double size;
   final double speed;
@@ -91,19 +98,26 @@ class Bomb {
   });
 }
 
+// ───────── 폭탄 그리기 ─────────
+
 class _BombPainter extends CustomPainter {
   const _BombPainter();
 
   @override
   void paint(Canvas canvas, Size size) {
+
+    // 폭탄 몸체의 중심 좌표와 반지름 설정
     final Offset center = Offset(size.width * 0.48, size.height * 0.59);
     final double radius = size.width * 0.32;
 
+    // 폭탄 그림자 : 폭탄 아래쪽에 반투명한 원을 그려 입체감 표현
     canvas.drawCircle(
       center + const Offset(1.5, 2.5),
       radius,
       Paint()..color = Colors.black.withValues(alpha: 0.22),
     );
+
+    // 폭탄 몸체 : 어두운 회색에서 검은색으로 이어지는 그라데이션 적용
     canvas.drawCircle(
       center,
       radius,
@@ -114,6 +128,8 @@ class _BombPainter extends CustomPainter {
           colors: [Color(0xFF4A4A4A), Color(0xFF171717)],
         ).createShader(Rect.fromCircle(center: center, radius: radius)),
     );
+
+    // 폭탄 왼쪽 위에 타원형 반사광을 그려 광택 표현
     canvas.drawOval(
       Rect.fromCenter(
         center: center + Offset(-radius * 0.32, -radius * 0.35),
@@ -123,6 +139,7 @@ class _BombPainter extends CustomPainter {
       Paint()..color = Colors.white.withValues(alpha: 0.28),
     );
 
+    // 폭탄 심지 : 폭탄 몸체에서 시작해 오른쪽 위로 이어지는 심지 경로 생성
     final Path fuse = Path()
       ..moveTo(center.dx + radius * 0.55, center.dy - radius * 0.62)
       ..quadraticBezierTo(
@@ -131,26 +148,35 @@ class _BombPainter extends CustomPainter {
         size.width * 0.72,
         size.height * 0.12,
       );
+
+    // 생성한 경로에 갈색 선을 적용해 심지 그리기
     canvas.drawPath(
       fuse,
       Paint()
         ..color = const Color(0xFF795548)
-        ..style = PaintingStyle.stroke
+        ..style = PaintingStyle.stroke // PaintingStyle.stroke: 내부를 채우지 않고 테두리 선만 그림
         ..strokeWidth = size.width * 0.09
-        ..strokeCap = StrokeCap.round,
+        ..strokeCap = StrokeCap.round, // StrokeCap.round: 선의 끝부분을 둥글게 처리
     );
 
+    // 불꽃의 중심 좌표 설정
     final Offset spark = Offset(size.width * 0.74, size.height * 0.12);
+
+    // 불꽃을 그릴 때 사용할 노란색 페인트 설정
     final Paint sparkPaint = Paint()
       ..color = const Color(0xFFFFB300)
       ..strokeWidth = size.width * 0.055
       ..strokeCap = StrokeCap.round;
+
+    // 불꽃 중심을 기준으로 4개의 방향 좌표를 순회
     for (final Offset ray in const [
       Offset(-0.10, -0.04),
       Offset(0.08, -0.09),
       Offset(0.13, 0.05),
       Offset(-0.02, 0.11),
     ]) {
+
+      // 각 방향 좌표를 이용해 불꽃 중심에서 바깥쪽으로 선을 그린다. 선의 시작점과 끝점을 계산해 불꽃이 퍼지는 모양을 표현한다.
       canvas.drawLine(
         spark + Offset(ray.dx * size.width * 0.55, ray.dy * size.height * 0.55),
         spark + Offset(ray.dx * size.width, ray.dy * size.height),
@@ -160,6 +186,7 @@ class _BombPainter extends CustomPainter {
   }
 
   @override
+  // 폭탄은 고정된 그림이므로 다시 그릴 필요가 없음을 반환
   bool shouldRepaint(covariant _BombPainter oldDelegate) => false;
 }
 
@@ -182,7 +209,7 @@ class _ExplosionPainter extends CustomPainter {
         ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 10),
     );
 
-    // Curved flame tongues expand around the blast and fade with the bomb.
+    // 불이 폭발 주위로 퍼지며 폭탄과 함께 사라진다.
     for (int i = 0; i < 14; i++) {
       final double angle = (i * 2 * pi / 14) + progress * 0.22;
       final double innerRadius = radius * (0.4 + (i.isEven ? 0.12 : 0));
@@ -305,34 +332,46 @@ class _FrameNotifier extends ChangeNotifier {
 
 // ───────── State ─────────
 
-class _Game01ScreenState extends BaseGameState<Game01Screen>
-    with SingleTickerProviderStateMixin {
-  late AppLocalizations l10n;
-  final Random _random = Random();
-  final List<Balloon> _balloons = [];
-  final List<_ConfettiBurst> _confettiBursts = [];
-  final List<Bomb> _bombs = [];
-  final _FrameNotifier _frameNotifier = _FrameNotifier();
-  int _nextId = 0;
+class _Game01ScreenState extends BaseGameState<Game01Screen> with SingleTickerProviderStateMixin {
+  // 다국어 및 랜덤   설정
+  late AppLocalizations l10n; // 화면에 표시할 다국어 문자열 관리
+  final Random _random = Random(); // 게임 객체의 무작위 생성에 사용
 
-  // 이동 / 스폰 / 남은 시간을 모두 이 Ticker 하나로 처리한다.
-  late final Ticker _ticker;
-  Duration _lastTick = Duration.zero;
-  double _balloonSpawnElapsed = 0;
-  double _bombSpawnElapsed = 0;
-  int _score = 0;
-  int _lives = kMaxMiss;
-  int get _difficultyStage => min(_kMaxDifficultyStage, 1 + (_score ~/ _kBalloonsPerDifficultyStage),).toInt();
-  double get _difficultySpeedMultiplier => min(_kMaximumSpeedMultiplier, 1 + (_difficultyStage - 1) * 0.15,).toDouble();
-  double get _difficultyProgress => (_difficultyStage - 1) / (_kMaxDifficultyStage - 1);
-  double get _currentTouchPadding => touchPadding;
-  _GameStatus _status = _GameStatus.ready;
-  Size _screenSize = Size.zero;
-  bool _balloonEffectEnabled = true;
-  int _balloonEffectType = AppConst.balloonEffectTypeConfetti;
-  int _confettiMode = AppConst.confettiModeBasic;
-  List<Color> _confettiColors = const [];
-  late final Future<void> _balloonEffectSettingsLoaded;
+  // 게임 객체 관리
+  final List<Balloon> _balloons = []; // 현재 화면에 존재하는 풍선 목록
+  final List<_ConfettiBurst> _confettiBursts = []; // 풍선 터치 시 생성되는 폭죽 효과 목록
+  final List<Bomb> _bombs = []; // 현재 화면에 존재하는 폭탄 목록
+  final _FrameNotifier _frameNotifier = _FrameNotifier(); // 게임 객체 레이어의 화면 갱신 알림
+  int _nextId = 0; // 게임 객체마다 고유 ID를 부여하기 위한 번호
+
+  // 게임 시간 및 프레임 관리
+  late final Ticker _ticker; // 매 프레임마다 게임 로직을 실행하는 Ticker
+  Duration _lastTick = Duration.zero; // 이전 프레임의 실행 시간 기록
+  double _balloonSpawnElapsed = 0; // 풍선 생성 이후 누적된 시간
+  double _bombSpawnElapsed = 0; // 폭탄 생성 이후 누적된 시간
+
+  // 점수 및 생명 관리
+  int _score = 0; // 현재 게임 점수
+  int _lives = kMaxMiss; // 현재 남아 있는 생명 수
+
+  // 난이도 관리
+  int get _difficultyStage => min(_kMaxDifficultyStage, 1 + (_score ~/ _kBalloonsPerDifficultyStage),).toInt(); // 점수에 따라 결정되는 현재 난이도 단계
+  double get _difficultySpeedMultiplier => min(_kMaximumSpeedMultiplier, 1 + (_difficultyStage - 1) * 0.15,).toDouble(); // 난이도에 따른 이동 속도 배율
+  double get _difficultyProgress => (_difficultyStage - 1) / (_kMaxDifficultyStage - 1); // 전체 난이도 중 현재 진행 비율
+
+  // 화면 및 터치 설정
+  double get _currentTouchPadding => touchPadding; // 현재 적용할 터치 판정 여유 공간
+  Size _screenSize = Size.zero; // 게임 화면의 너비와 높이
+
+  // 게임 상태 관리
+  _GameStatus _status = _GameStatus.ready; // 현재 게임 상태 (대기, 진행, 종료)
+
+  // 풍선 효과 설정
+  bool _balloonEffectEnabled = true; // 풍선 터치 효과 활성화 여부
+  int _balloonEffectType = AppConst.balloonEffectTypeConfetti; // 풍선 터치 시 적용할 효과 종류
+  int _confettiMode = AppConst.confettiModeBasic; // 폭죽 효과의 색상 모드
+  List<Color> _confettiColors = const []; // 사용자가 선택한 폭죽 색상 목록
+  late final Future<void> _balloonEffectSettingsLoaded; // 저장된 풍선 효과 설정을 불러오는 작업
 
   @override
   void initState() {
@@ -430,20 +469,7 @@ class _Game01ScreenState extends BaseGameState<Game01Screen>
 
     // 풍선 속도는 기존 계산을 유지하고 폭탄도 같은 단계 속도 범위로 이동한다.
     for (final b in _balloons) {
-      b.y -= b.speed * _kSpeedScale * _difficultySpeedMultiplier * dt;
-      if (b.sways) {
-        final double maxLeft = max(0, _screenSize.width - b.size);
-        final double leftBoundary = max(0, b.swayCenterX - b.swayRange);
-        final double rightBoundary = min(maxLeft, b.swayCenterX + b.swayRange);
-        final double boundary = b.swayDirection > 0 ? rightBoundary : leftBoundary;
-        final double nextX = b.x + b.swaySpeed * dt * b.swayDirection;
-        if ((b.swayDirection > 0 && nextX >= boundary) || (b.swayDirection < 0 && nextX <= boundary)) {
-          b.x = boundary;
-          b.swayDirection *= -1;
-        } else {
-          b.x = nextX;
-        }
-      }
+      _moveBalloon(b, dt);
     }
     for (final bomb in _bombs) {
       if (!bomb.isExploding) {
@@ -477,13 +503,40 @@ class _Game01ScreenState extends BaseGameState<Game01Screen>
     // 풍선 레이어만 다시 그린다 (화면 전체 setState 아님)
     _frameNotifier.notify();
 
-    // 4) 미스가 바뀐 경우에만 화면 전체 갱신
+    // 미스가 바뀐 경우에만 화면 전체 갱신
     if (missed > 0) {
       _loseLives(missed);
       if (_lives <= 0) {
         _failLevel();
         return;
       }
+    }
+  }
+
+  // ───────── 객체 이동 ─────────
+
+  void _moveBalloon(Balloon balloon, double dt) {
+    balloon.y -= balloon.speed * _kSpeedScale * _difficultySpeedMultiplier * dt;
+    switch (balloon.movement) {
+      case BalloonMovement.straight:
+        break;
+      case BalloonMovement.zigzag:
+        _moveBalloonZigzag(balloon, dt);
+        break;
+    }
+  }
+
+  void _moveBalloonZigzag(Balloon balloon, double dt) {
+    final double maxLeft = max(0, _screenSize.width - balloon.size);
+    final double leftBoundary = max(0, balloon.swayCenterX - balloon.swayRange);
+    final double rightBoundary = min(maxLeft, balloon.swayCenterX + balloon.swayRange);
+    final double boundary = balloon.swayDirection > 0 ? rightBoundary : leftBoundary;
+    final double nextX = balloon.x + balloon.swaySpeed * dt * balloon.swayDirection;
+    if ((balloon.swayDirection > 0 && nextX >= boundary) || (balloon.swayDirection < 0 && nextX <= boundary)) {
+      balloon.x = boundary;
+      balloon.swayDirection *= -1;
+    } else {
+      balloon.x = nextX;
     }
   }
 
@@ -503,9 +556,9 @@ class _Game01ScreenState extends BaseGameState<Game01Screen>
     final double size = kBalloonMinSize + _random.nextDouble() * (kBalloonMaxSize - kBalloonMinSize);
     final double scaledSize = size * sizeMultiplier;
     final double speed = 130 + _random.nextDouble() * 60;
-    final bool sways = _random.nextBool();
+    final BalloonMovement movement = _random.nextBool() ? BalloonMovement.zigzag : BalloonMovement.straight;
     // 생성 위치를 중심으로 좌우 각각 풍선 크기 1배 이내에서 왕복한다.
-    final double swayRange = sways ? scaledSize : 0;
+    final double swayRange = movement == BalloonMovement.zigzag ? scaledSize : 0;
     final double maxLeft = max(0, _screenSize.width - scaledSize);
     final double startX = _random.nextDouble() * maxLeft;
     _balloons.add(
@@ -516,7 +569,7 @@ class _Game01ScreenState extends BaseGameState<Game01Screen>
         size: scaledSize,
         color: AppConst.balloonColors[_random.nextInt(AppConst.balloonColors.length)],
         speed: speed,
-        sways: sways,
+        movement: movement,
         swayCenterX: startX,
         swayRange: swayRange,
         swaySpeed: 45 + _random.nextDouble() * 75,
@@ -610,9 +663,9 @@ class _Game01ScreenState extends BaseGameState<Game01Screen>
                       builder: (context, _) {
                         return Stack(
                           children: [
-                            for (final b in _balloons) _buildBalloon(b),
+                            for (final b in _balloons) _buildGameItem(b),
                             for (final burst in _confettiBursts) _buildConfettiBurst(burst),
-                            for (final bomb in _bombs) _buildBomb(bomb),
+                            for (final bomb in _bombs) _buildGameItem(bomb),
                           ],
                         );
                       },
@@ -633,6 +686,15 @@ class _Game01ScreenState extends BaseGameState<Game01Screen>
         ),
       ),
     );
+  }
+
+  // ───────── 객체별 화면 표시 ─────────
+
+  Widget _buildGameItem(Game01Item item) {
+    return switch (item) {
+      Balloon balloon => _buildBalloon(balloon),
+      Bomb bomb => _buildBomb(bomb),
+    };
   }
 
   Widget _buildBalloon(Balloon b) {
@@ -723,19 +785,13 @@ class _Game01ScreenState extends BaseGameState<Game01Screen>
                         top: -(effectSize - (bomb.size + touchPadding * 2)) / 2,
                         width: effectSize,
                         height: effectSize,
-                        child: CustomPaint(
-                          painter: _ExplosionPainter(progress: progress),
-                        ),
+                        child: CustomPaint(painter: _ExplosionPainter(progress: progress)),
                       ),
                     Transform.scale(
                       scale: 1 + progress * 0.8,
                       child: Opacity(
                         opacity: 1 - progress,
-                        child: SizedBox(
-                          width: bomb.size,
-                          height: bomb.size,
-                          child: const CustomPaint(painter: _BombPainter()),
-                        ),
+                        child: SizedBox(width: bomb.size, height: bomb.size, child: const CustomPaint(painter: _BombPainter())),
                       ),
                     ),
                   ],
