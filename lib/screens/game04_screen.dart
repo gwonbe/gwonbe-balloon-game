@@ -89,7 +89,7 @@ class _Game04ScreenState extends BaseGameState<Game04Screen> {
         _finishGame(timedOut: true);
         return;
       }
-      if (elapsed ~/ 50 != _elapsedMilliseconds ~/ 50) {
+      if (elapsed ~/ 100 != _elapsedMilliseconds ~/ 100) {
         setState(() => _elapsedMilliseconds = elapsed);
       }
     });
@@ -182,7 +182,8 @@ class _Game04ScreenState extends BaseGameState<Game04Screen> {
     unawaited(saveBestScore());
   }
 
-  String _formatTime(int milliseconds) => Util.formatElapsedTime(milliseconds);
+  String _formatTime(int milliseconds, {int fractionDigits = 2}) =>
+      Util.formatElapsedTime(milliseconds, locale: l10n.localeName, fractionDigits: fractionDigits);
 
   Widget _buildRuleBoard(_TargetRule rule) {
     return Container(
@@ -364,7 +365,7 @@ class _Game04ScreenState extends BaseGameState<Game04Screen> {
                         fit: BoxFit.scaleDown,
                         alignment: Alignment.centerRight,
                         child: Text(
-                          _formatTime(_elapsedMilliseconds),
+                          _formatTime(_elapsedMilliseconds, fractionDigits: 1),
                           maxLines: 1,
                           softWrap: false,
                           textAlign: TextAlign.right,

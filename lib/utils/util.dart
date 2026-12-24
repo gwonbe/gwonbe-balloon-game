@@ -1,15 +1,14 @@
 class Util {
-
-  static String formatElapsedTime(int milliseconds) {
-    final int totalHundredths = milliseconds ~/ 10;
-    final int hundredths = totalHundredths % 100;
-    final int totalSeconds = totalHundredths ~/ 100;
+  static String formatElapsedTime(int milliseconds, {String locale = 'ko', int fractionDigits = 2}) {
+    final int totalSeconds = milliseconds ~/ 1000;
+    final int minutes = totalSeconds ~/ 60;
     final int seconds = totalSeconds % 60;
-    final int totalMinutes = totalSeconds ~/ 60;
-    final String fraction = hundredths.toString().padLeft(2, '0');
-
-    if (totalMinutes > 0) return '$totalMinutes분 $seconds초 $fraction';
-    return '$totalSeconds초 $fraction';
+    final bool english = locale.startsWith('en');
+    final String fraction = fractionDigits == 1
+        ? '.${(milliseconds ~/ 100) % 10}'
+        : '.${((milliseconds ~/ 10) % 100).toString().padLeft(2, '0')}';
+    final String secondText = '$seconds$fraction${english ? 's' : '초'}';
+    if (minutes == 0) return secondText;
+    return '$minutes${english ? 'm' : '분'} $secondText';
   }
-
 }
