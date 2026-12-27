@@ -8,9 +8,11 @@ import 'package:pangteojyo/utils/app_bgm.dart';
 import 'package:pangteojyo/utils/app_const.dart';
 import 'package:pangteojyo/utils/bgm_player.dart';
 import 'package:pangteojyo/utils/game_storage.dart';
+import 'package:fluttertoast/fluttertoast.dart';
 import 'package:pangteojyo/utils/vibration_feedback.dart';
 import 'package:pangteojyo/widgets/balloon_painter.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 
 // ════════════════════════════════════════════════════════════════
 // 게임 화면 공통 State
@@ -145,11 +147,11 @@ abstract class BaseGameState<T extends StatefulWidget> extends State<T> with Wid
     try {
       await _completionRegistration;
       final int count = await GameStorage.getAdCount();
-      if (count >= kAdThreshold && await _hasNetworkConnection()) {
+      if (count >= kAdThreshold && (kDebugMode || await _hasNetworkConnection())) {
         adFlowStarted = true;
         bool adShown = false;
         for (int attempt = 0; attempt < 3; attempt++) {
-          if (await AdmobService.showInterstitialAd()) {
+          if (await (kDebugMode ? _showDebugAdFeedback() : AdmobService.showInterstitialAd())) {
             adShown = true;
             break;
           }
@@ -170,6 +172,12 @@ abstract class BaseGameState<T extends StatefulWidget> extends State<T> with Wid
   static Future<bool> _hasNetworkConnection() async {
     final connectivity = await Connectivity().checkConnectivity();
     return connectivity.any((result) => result != ConnectivityResult.none);
+  }
+
+  Future<bool> _showDebugAdFeedback() async {
+    await Future<void>.delayed(const Duration(milliseconds: 500));
+    await Fluttertoast.showToast(msg: 'Debugging mode');
+    return true;
   }
 
   // ───────── BGM ─────────

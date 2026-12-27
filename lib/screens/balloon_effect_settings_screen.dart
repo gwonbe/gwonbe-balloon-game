@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:pangteojyo/l10n/app_localizations.dart';
@@ -119,11 +120,11 @@ class _BalloonEffectSettingsScreenState extends State<BalloonEffectSettingsScree
       ]),
     ]);
     final count = await GameStorage.incrementAdBalloonEffectCount();
-    final shouldShowAd = count >= 2 && await _hasNetworkConnection();
+    final shouldShowAd = count >= 2 && (kDebugMode || await _hasNetworkConnection());
     if (shouldShowAd) {
       if (mounted) setState(() => _showingAd = true);
       try {
-        final adShown = await AdmobService.showAppOpenAd();
+        final adShown = await (kDebugMode ? _showDebugAdFeedback() : AdmobService.showAppOpenAd());
         if (adShown) {
           await GameStorage.setInt(GameStorage.adBalloonEffectCountKey, 0);
         } else {
@@ -134,7 +135,9 @@ class _BalloonEffectSettingsScreenState extends State<BalloonEffectSettingsScree
       }
     }
     if (mounted) {
-      await Fluttertoast.showToast(msg: l10n.balloonEffectSavedToast);
+      if (!(kDebugMode && shouldShowAd)) {
+        await Fluttertoast.showToast(msg: l10n.balloonEffectSavedToast);
+      }
       if (mounted) Navigator.of(context).pop();
     }
   }
@@ -146,6 +149,12 @@ class _BalloonEffectSettingsScreenState extends State<BalloonEffectSettingsScree
     } catch (_) {
       return false;
     }
+  }
+
+  Future<bool> _showDebugAdFeedback() async {
+    await Future<void>.delayed(const Duration(milliseconds: 500));
+    await Fluttertoast.showToast(msg: 'Debugging mode');
+    return true;
   }
 
   Future<void> _confirmBack() async {
