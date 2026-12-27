@@ -945,6 +945,7 @@ class LabeledBalloon extends StatelessWidget {
   final String label;
   final bool withShadow;
   final Color labelShadowColor;
+  final double labelFontScale;
 
   const LabeledBalloon({
     super.key,
@@ -953,6 +954,7 @@ class LabeledBalloon extends StatelessWidget {
     required this.label,
     this.withShadow = false,
     this.labelShadowColor = Colors.black38,
+    this.labelFontScale = 0.34,
   });
 
   @override
@@ -971,7 +973,7 @@ class LabeledBalloon extends StatelessWidget {
             child: Text(
               label,
               style: TextStyle(
-                fontSize: size * 0.34,
+                fontSize: size * labelFontScale,
                 fontWeight: FontWeight.bold,
                 color: Colors.white,
                 shadows: [

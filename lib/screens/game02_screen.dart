@@ -371,7 +371,13 @@ class _Game02ScreenState extends BaseGameState<Game02Screen> {
           child: AnimatedOpacity(
             opacity: popped ? 0.0 : 1.0,
             duration: _kPopDuration,
-            child: LabeledBalloon(size: size, color: cell.color, label: '${cell.value}'),
+            child: LabeledBalloon(
+              size: size,
+              color: cell.color,
+              label: '${cell.value}',
+              labelFontScale: 0.44,
+              labelShadowColor: Colors.black,
+            ),
           ),
         ),
       ),
@@ -389,11 +395,11 @@ class _Game02ScreenState extends BaseGameState<Game02Screen> {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          LabeledBalloon(size: 56, color: const Color(0xFF3096D8), label: '${_question.dan}'),
+          LabeledBalloon(size: 56, color: const Color(0xFF3096D8), label: '${_question.dan}', labelFontScale: 0.44, labelShadowColor: Colors.black87),
           const SizedBox(width: 10),
-          const LabeledBalloon(size: 56, color: AppConst.mainColor, label: '×'),
+          const LabeledBalloon(size: 56, color: AppConst.mainColor, label: '×', labelFontScale: 0.44, labelShadowColor: Colors.black87),
           const SizedBox(width: 10),
-          LabeledBalloon(size: 56, color: const Color(0xFF3096D8), label: '${_question.multiplier}'),
+          LabeledBalloon(size: 56, color: const Color(0xFF3096D8), label: '${_question.multiplier}', labelFontScale: 0.44, labelShadowColor: Colors.black87),
         ],
       ),
     );
