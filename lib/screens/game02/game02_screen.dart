@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:pangteojyo/l10n/app_localizations.dart';
 import 'package:pangteojyo/utils/app_const.dart';
 import 'package:pangteojyo/utils/base_game_state.dart';
+import 'package:pangteojyo/utils/game_status.dart';
 import 'package:pangteojyo/utils/game_storage.dart';
 import 'package:pangteojyo/utils/game_timer_group.dart';
 import 'package:pangteojyo/widgets/stopwatch_timer.dart';
@@ -39,12 +40,6 @@ final List<int> _kAllProducts = {
   for (int i = 1; i <= 9; i++)
     for (int j = 1; j <= 9; j++) i * j,
 }.toList();
-
-enum _GameStatus {
-  ready, // 시작 전
-  playing, // 진행 중 (일시정지는 부모의 isPaused로 관리)
-  gameOver, // 시간 종료
-}
 
 // ───────── 모델 ─────────
 
@@ -121,7 +116,7 @@ class _Game02ScreenState extends BaseGameState<Game02Screen> {
   final GameTimerGroup _timers = GameTimerGroup();
   final Stopwatch _gameStopwatch = Stopwatch();
 
-  _GameStatus _status = _GameStatus.ready;
+  GameStatus _status = GameStatus.ready;
   int _score = 0;
   int _timeLeft = kGameDuration;
 
@@ -138,7 +133,7 @@ class _Game02ScreenState extends BaseGameState<Game02Screen> {
   // ───────── BaseGameState 구현부 ─────────
 
   @override
-  bool get isPlaying => _status == _GameStatus.playing;
+  bool get isPlaying => _status == GameStatus.playing;
 
   @override
   String get bestScoreKey => GameStorage.bestScoreGame02;
@@ -156,7 +151,7 @@ class _Game02ScreenState extends BaseGameState<Game02Screen> {
   void startTimers() {
     _gameStopwatch.start();
     _timers.periodic('game-clock', const Duration(milliseconds: 100), () {
-      if (_status != _GameStatus.playing) return;
+      if (_status != GameStatus.playing) return;
 
       final int remainingMilliseconds = kGameDuration * 1000 - _gameStopwatch.elapsedMilliseconds;
       if (remainingMilliseconds <= 0) {
@@ -203,7 +198,7 @@ class _Game02ScreenState extends BaseGameState<Game02Screen> {
     setState(() {
       _score = 0;
       _timeLeft = kGameDuration;
-      _status = _GameStatus.playing;
+      _status = GameStatus.playing;
       _feedbackText = null;
     });
 
@@ -217,7 +212,7 @@ class _Game02ScreenState extends BaseGameState<Game02Screen> {
 
     setState(() {
       _timeLeft = 0;
-      _status = _GameStatus.gameOver;
+      _status = GameStatus.gameOver;
       _feedbackText = null;
       _pendingNext = false;
     });
@@ -238,7 +233,7 @@ class _Game02ScreenState extends BaseGameState<Game02Screen> {
     });
 
     _timers.once('feedback', _kFeedbackDuration, () {
-      if (!mounted || _status != _GameStatus.playing || isPaused) return;
+      if (!mounted || _status != GameStatus.playing || isPaused) return;
       setState(() {
         _feedbackText = null;
         // 정답이었다면 메시지가 끝난 뒤 새 문제와 새 풍선을 만든다.
@@ -254,7 +249,7 @@ class _Game02ScreenState extends BaseGameState<Game02Screen> {
   }
 
   void _onTapCell(int index) {
-    if (_status != _GameStatus.playing || isPaused) return;
+    if (_status != GameStatus.playing || isPaused) return;
     if (_feedbackText != null) return; // 메시지 표시 중 중복 탭 방지
     if (_cells[index].popped) return;
 
@@ -283,7 +278,7 @@ class _Game02ScreenState extends BaseGameState<Game02Screen> {
     l10n = AppLocalizations.of(context)!;
 
     // 일시정지 중에는 문제/보기를 가려서 시간이 멈춘 채 답을 찾지 못하게 한다.
-    final bool showBoard = _status == _GameStatus.playing && !isPaused;
+    final bool showBoard = _status == GameStatus.playing && !isPaused;
 
     return withSystemBackPause(
       Scaffold(
@@ -318,13 +313,13 @@ class _Game02ScreenState extends BaseGameState<Game02Screen> {
               ),
               if (_feedbackText != null)
                 FeedbackOverlay(text: _feedbackText!, correct: _feedbackCorrect),
-              if (_status == _GameStatus.ready)
+              if (_status == GameStatus.ready)
                 StartOverlay(
                   message: l10n.game02ScreenStartMessage,
                   buttonLabel: l10n.game02ScreenStartButton,
                   onStart: _startGame,
                 ),
-              if (_status == _GameStatus.gameOver) _buildGameOverOverlay(),
+              if (_status == GameStatus.gameOver) _buildGameOverOverlay(),
             ],
           ),
         ),

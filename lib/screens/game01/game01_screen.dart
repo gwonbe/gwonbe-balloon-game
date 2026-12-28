@@ -3,9 +3,13 @@ import 'dart:math';
 import 'package:pangteojyo/l10n/app_localizations.dart';
 import 'package:pangteojyo/utils/app_const.dart';
 import 'package:pangteojyo/utils/base_game_state.dart';
+import 'package:pangteojyo/utils/game_status.dart';
 import 'package:pangteojyo/utils/bgm_player.dart';
 import 'package:pangteojyo/utils/game_storage.dart';
 import 'package:pangteojyo/widgets/balloon_painter.dart';
+import 'package:pangteojyo/screens/game01/game01_effect_painters.dart';
+import 'package:pangteojyo/screens/game01/game01_life_heart.dart';
+import 'package:pangteojyo/screens/game01/game01_recovery_balloon_painter.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 
@@ -20,6 +24,10 @@ class Game01Screen extends StatefulWidget {
 
 const double touchPadding = 20; // 풍선 및 폭탄 터치 판정 여유 공간
 const int kMaxMiss = 3; // 게임에서 허용되는 최대 미스 횟수
+
+// 시즌 디자인과 생성 확률을 한 곳에서 관리한다.
+const RecoveryBalloonDesign _recoveryDesign = StarRecoveryBalloonDesign();
+const double _recoverySpawnChance = 0.05;
 
 // 풍선 크기 설정
 const double kBalloonMinSize = 45; // 풍선의 최소 크기
@@ -41,7 +49,6 @@ const double _kInitialBombSpawnInterval = 6.0; // 게임 시작 시 폭탄 생�
 const double _kFinalBombSpawnInterval = 3.8; // 최고 난이도에서 폭탄 생성 간격(초)
 
 // 게임 상태
-enum _GameStatus { ready, playing, gameOver }
 enum BalloonMovement { straight, zigzag }
 
 sealed class Game01Item {
@@ -98,173 +105,21 @@ class Bomb extends Game01Item {
   });
 }
 
-// ───────── 폭탄 그리기 ─────────
-
-class _BombPainter extends CustomPainter {
-  const _BombPainter();
-
+class RecoveryBalloon extends Game01Item {
   @override
-  void paint(Canvas canvas, Size size) {
+  final int id;
+  final double x;
+  double y;
+  final double size;
+  final double speed;
 
-    // 폭탄 몸체의 중심 좌표와 반지름 설정
-    final Offset center = Offset(size.width * 0.48, size.height * 0.59);
-    final double radius = size.width * 0.32;
-
-    // 폭탄 그림자 : 폭탄 아래쪽에 반투명한 원을 그려 입체감 표현
-    canvas.drawCircle(
-      center + const Offset(1.5, 2.5),
-      radius,
-      Paint()..color = Colors.black.withValues(alpha: 0.22),
-    );
-
-    // 폭탄 몸체 : 어두운 회색에서 검은색으로 이어지는 그라데이션 적용
-    canvas.drawCircle(
-      center,
-      radius,
-      Paint()
-        ..shader = const LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [Color(0xFF4A4A4A), Color(0xFF171717)],
-        ).createShader(Rect.fromCircle(center: center, radius: radius)),
-    );
-
-    // 폭탄 왼쪽 위에 타원형 반사광을 그려 광택 표현
-    canvas.drawOval(
-      Rect.fromCenter(
-        center: center + Offset(-radius * 0.32, -radius * 0.35),
-        width: radius * 0.48,
-        height: radius * 0.28,
-      ),
-      Paint()..color = Colors.white.withValues(alpha: 0.28),
-    );
-
-    // 폭탄 심지 : 폭탄 몸체에서 시작해 오른쪽 위로 이어지는 심지 경로 생성
-    final Path fuse = Path()
-      ..moveTo(center.dx + radius * 0.55, center.dy - radius * 0.62)
-      ..quadraticBezierTo(
-        size.width * 0.78,
-        size.height * 0.24,
-        size.width * 0.72,
-        size.height * 0.12,
-      );
-
-    // 생성한 경로에 갈색 선을 적용해 심지 그리기
-    canvas.drawPath(
-      fuse,
-      Paint()
-        ..color = const Color(0xFF795548)
-        ..style = PaintingStyle.stroke // PaintingStyle.stroke: 내부를 채우지 않고 테두리 선만 그림
-        ..strokeWidth = size.width * 0.09
-        ..strokeCap = StrokeCap.round, // StrokeCap.round: 선의 끝부분을 둥글게 처리
-    );
-
-    // 불꽃의 중심 좌표 설정
-    final Offset spark = Offset(size.width * 0.74, size.height * 0.12);
-
-    // 불꽃을 그릴 때 사용할 노란색 페인트 설정
-    final Paint sparkPaint = Paint()
-      ..color = const Color(0xFFFFB300)
-      ..strokeWidth = size.width * 0.055
-      ..strokeCap = StrokeCap.round;
-
-    // 불꽃 중심을 기준으로 4개의 방향 좌표를 순회
-    for (final Offset ray in const [
-      Offset(-0.10, -0.04),
-      Offset(0.08, -0.09),
-      Offset(0.13, 0.05),
-      Offset(-0.02, 0.11),
-    ]) {
-
-      // 각 방향 좌표를 이용해 불꽃 중심에서 바깥쪽으로 선을 그린다. 선의 시작점과 끝점을 계산해 불꽃이 퍼지는 모양을 표현한다.
-      canvas.drawLine(
-        spark + Offset(ray.dx * size.width * 0.55, ray.dy * size.height * 0.55),
-        spark + Offset(ray.dx * size.width, ray.dy * size.height),
-        sparkPaint,
-      );
-    }
-  }
-
-  @override
-  // 폭탄은 고정된 그림이므로 다시 그릴 필요가 없음을 반환
-  bool shouldRepaint(covariant _BombPainter oldDelegate) => false;
-}
-
-class _ExplosionPainter extends CustomPainter {
-  final double progress;
-
-  const _ExplosionPainter({required this.progress});
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final Offset center = Offset(size.width / 2, size.height / 2);
-    final double fade = (1 - progress).clamp(0.0, 1.0);
-    final double radius = size.width * (0.19 + progress * 0.48);
-
-    canvas.drawCircle(
-      center,
-      radius * 0.78,
-      Paint()
-        ..color = const Color(0xFFFF5722).withValues(alpha: fade * 0.52)
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 10),
-    );
-
-    // 불이 폭발 주위로 퍼지며 폭탄과 함께 사라진다.
-    for (int i = 0; i < 14; i++) {
-      final double angle = (i * 2 * pi / 14) + progress * 0.22;
-      final double innerRadius = radius * (0.4 + (i.isEven ? 0.12 : 0));
-      final double outerRadius = radius * (1.0 + (i % 3) * 0.14);
-      final double halfWidth = radius * (i.isEven ? 0.18 : 0.14);
-      final Offset direction = Offset(cos(angle), sin(angle));
-      final Offset tangent = Offset(-direction.dy, direction.dx);
-      final Offset base = center + direction * innerRadius;
-      final Offset tip = center + direction * outerRadius;
-      final double curveRadius = (innerRadius + outerRadius) * 0.42;
-      final Path flame = Path()
-        ..moveTo(
-          base.dx - tangent.dx * halfWidth,
-          base.dy - tangent.dy * halfWidth,
-        )
-        ..quadraticBezierTo(
-          center.dx + direction.dx * curveRadius - tangent.dx * halfWidth * 0.45,
-          center.dy + direction.dy * curveRadius - tangent.dy * halfWidth * 0.45,
-          tip.dx,
-          tip.dy,
-        )
-        ..quadraticBezierTo(
-          center.dx + direction.dx * curveRadius + tangent.dx * halfWidth * 0.45,
-          center.dy + direction.dy * curveRadius + tangent.dy * halfWidth * 0.45,
-          base.dx + tangent.dx * halfWidth,
-          base.dy + tangent.dy * halfWidth,
-        )
-        ..close();
-      canvas.drawPath(
-        flame,
-        Paint()
-          ..color = (i.isEven ? const Color(0xFFFF5722) : const Color(0xFFFF9800)).withValues(alpha: fade),
-      );
-    }
-
-    canvas.drawCircle(
-      center,
-      radius * 0.72,
-      Paint()
-        ..color = const Color(0xFFFFC107).withValues(alpha: fade * 0.9)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 5 * fade,
-    );
-    canvas.drawCircle(
-      center,
-      radius * 0.34,
-      Paint()
-        ..color = const Color(0xFFFFF176).withValues(alpha: fade * 0.95)
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4),
-    );
-  }
-
-  @override
-  bool shouldRepaint(covariant _ExplosionPainter oldDelegate) =>
-      oldDelegate.progress != progress;
+  RecoveryBalloon({
+    required this.id,
+    required this.x,
+    required this.y,
+    required this.size,
+    required this.speed,
+  });
 }
 
 class _ConfettiBurst {
@@ -283,48 +138,6 @@ class _ConfettiBurst {
   });
 }
 
-class _ConfettiPainter extends CustomPainter {
-  final double progress;
-  final List<Color> colors;
-
-  const _ConfettiPainter(this.progress, this.colors);
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final double travel = Curves.easeOutCubic.transform(progress);
-    final double fade = (1 - progress).clamp(0.0, 1.0);
-    final Offset origin = Offset(size.width / 2, size.height * 0.56);
-    final Paint paint = Paint();
-
-    for (int i = 0; i < 32; i++) {
-      final int spreadTier = i % 4;
-      final int colorIndex = colors.length <= 4 ? min(colors.length - 1, 3 - spreadTier) : i % colors.length;
-      paint.color = colors[colorIndex].withValues(alpha: fade);
-      final double angle = -pi / 2 + (2 * pi * i / 32);
-      final double distance = size.shortestSide * (0.28 + spreadTier * 0.045);
-      final double x = cos(angle) * distance * travel;
-      final double y = sin(angle) * distance * travel + size.height * 0.035 * progress * progress;
-      final Offset center = origin + Offset(x, y);
-      final double particleSize = 7 + spreadTier * 2.2;
-      canvas.save();
-      canvas.translate(center.dx, center.dy);
-      canvas.rotate((i.isEven ? 1 : -1) * progress * (2 + i % 3));
-      if (i % 3 == 0) {
-        canvas.drawCircle(Offset.zero, particleSize * 0.55, paint);
-      } else {
-        canvas.drawRect(
-          Rect.fromCenter(center: Offset.zero, width: particleSize, height: particleSize * 0.62),
-          paint,
-        );
-      }
-      canvas.restore();
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant _ConfettiPainter oldDelegate) => oldDelegate.progress != progress;
-}
-
 /// 풍선 레이어만 다시 그리게 하기 위한 알림 객체
 class _FrameNotifier extends ChangeNotifier {
   void notify() => notifyListeners();
@@ -341,6 +154,7 @@ class _Game01ScreenState extends BaseGameState<Game01Screen> with SingleTickerPr
   final List<Balloon> _balloons = []; // 현재 화면에 존재하는 풍선 목록
   final List<_ConfettiBurst> _confettiBursts = []; // 풍선 터치 시 생성되는 폭죽 효과 목록
   final List<Bomb> _bombs = []; // 현재 화면에 존재하는 폭탄 목록
+  final List<RecoveryBalloon> _recoveryBalloons = [];
   final _FrameNotifier _frameNotifier = _FrameNotifier(); // 게임 객체 레이어의 화면 갱신 알림
   int _nextId = 0; // 게임 객체마다 고유 ID를 부여하기 위한 번호
 
@@ -353,6 +167,8 @@ class _Game01ScreenState extends BaseGameState<Game01Screen> with SingleTickerPr
   // 점수 및 생명 관리
   int _score = 0; // 현재 게임 점수
   int _lives = kMaxMiss; // 현재 남아 있는 생명 수
+  int? _restoredHeartIndex;
+  int _heartEffectRevision = 0;
 
   // 난이도 관리
   int get _difficultyStage => switch (_score) {
@@ -367,7 +183,7 @@ class _Game01ScreenState extends BaseGameState<Game01Screen> with SingleTickerPr
     <= 90 => 9,
     _ => _kMaxDifficultyStage,
   };
-  double get _difficultySpeedMultiplier => min(_kMaximumSpeedMultiplier, 1 + (_difficultyStage - 1) * 0.13).toDouble(); // 난이도에 따른 이동 속도 배율
+  double get _difficultySpeedMultiplier => min(_kMaximumSpeedMultiplier, 1 + (_difficultyStage - 1) * 0.13,).toDouble(); // 난이도에 따른 이동 속도 배율
   double get _bombSpeedMultiplier => min(2.35, 1 + (_difficultyStage - 1) * 0.15).toDouble();
   double get _difficultyProgress => (_difficultyStage - 1) / (_kMaxDifficultyStage - 1); // 전체 난이도 중 현재 진행 비율
 
@@ -392,7 +208,7 @@ class _Game01ScreenState extends BaseGameState<Game01Screen> with SingleTickerPr
   Size _screenSize = Size.zero; // 게임 화면의 너비와 높이
 
   // 게임 상태 관리
-  _GameStatus _status = _GameStatus.ready; // 현재 게임 상태 (대기, 진행, 종료)
+  GameStatus _status = GameStatus.ready; // 현재 게임 상태 (대기, 진행, 종료)
 
   // 풍선 효과 설정
   bool _balloonEffectEnabled = true; // 풍선 터치 효과 활성화 여부
@@ -411,7 +227,10 @@ class _Game01ScreenState extends BaseGameState<Game01Screen> with SingleTickerPr
   Future<void> _loadBalloonEffectSettings() async {
     final settings = await Future.wait([
       GameStorage.getBalloonEffect(),
-      GameStorage.getInt(GameStorage.balloonEffectType, defaultValue: AppConst.balloonEffectTypeConfetti),
+      GameStorage.getInt(
+        GameStorage.balloonEffectType,
+        defaultValue: AppConst.balloonEffectTypeConfetti,
+      ),
       GameStorage.getConfettiMode(),
       GameStorage.getConfettiColors(),
     ]);
@@ -435,7 +254,7 @@ class _Game01ScreenState extends BaseGameState<Game01Screen> with SingleTickerPr
   // ───────── BaseGameState 구현부 ─────────
 
   @override
-  bool get isPlaying => _status == _GameStatus.playing;
+  bool get isPlaying => _status == GameStatus.playing;
 
   @override
   String get bestScoreKey => GameStorage.bestScoreGame01;
@@ -474,10 +293,12 @@ class _Game01ScreenState extends BaseGameState<Game01Screen> with SingleTickerPr
       _score = 0;
       _balloonSpawnElapsed = 0;
       _bombSpawnElapsed = 0;
-      _status = _GameStatus.playing;
+      _status = GameStatus.playing;
       _balloons.clear();
       _confettiBursts.clear();
       _bombs.clear();
+      _recoveryBalloons.clear();
+      _restoredHeartIndex = null;
     });
 
     // 정지된 상태에서 시작하면 처음부터 재생된다.
@@ -487,10 +308,12 @@ class _Game01ScreenState extends BaseGameState<Game01Screen> with SingleTickerPr
 
   /// 매 프레임 호출: 풍선 이동 -> 미스 판정 -> 스폰 -> 남은 시간 갱신
   void _onTick(Duration elapsed) {
-    if (_status != _GameStatus.playing) return;
+    if (_status != GameStatus.playing) return;
 
     // 프레임 간격(초). 앱이 잠깐 멈췄다 돌아왔을 때 풍선이 튀지 않도록 상한을 둔다.
-    final double dt = ((elapsed - _lastTick).inMicroseconds / 1e6).clamp(0.0, 0.05).toDouble();
+    final double dt = ((elapsed - _lastTick).inMicroseconds / 1e6)
+        .clamp(0.0, 0.05)
+        .toDouble();
     _lastTick = elapsed;
     _balloonSpawnElapsed += dt;
     _bombSpawnElapsed += dt;
@@ -504,6 +327,11 @@ class _Game01ScreenState extends BaseGameState<Game01Screen> with SingleTickerPr
         bomb.y -= bomb.speed * _kSpeedScale * _bombSpeedMultiplier * dt;
       }
     }
+    for (final balloon in _recoveryBalloons) {
+      balloon.y -= balloon.speed * _kBalloonSpeedScale * _difficultySpeedMultiplier * dt;
+    }
+    // 회복 풍선을 놓쳐도 생명은 줄지 않는다.
+    _recoveryBalloons.removeWhere((b) => b.y + b.size * 1.3 < 0);
 
     // 놓친 풍선은 생명을 줄이고, 화면 위로 지나간 폭탄은 사라진다.
     final int before = _balloons.length;
@@ -557,7 +385,7 @@ class _Game01ScreenState extends BaseGameState<Game01Screen> with SingleTickerPr
   void _moveBalloonZigzag(Balloon balloon, double dt) {
     final double maxLeft = max(0, _screenSize.width - balloon.size);
     final double leftBoundary = max(0, balloon.swayCenterX - balloon.swayRange);
-    final double rightBoundary = min(maxLeft, balloon.swayCenterX + balloon.swayRange);
+    final double rightBoundary = min(maxLeft, balloon.swayCenterX + balloon.swayRange,);
     final double boundary = balloon.swayDirection > 0 ? rightBoundary : leftBoundary;
     final double nextX = balloon.x + balloon.swaySpeed * dt * balloon.swayDirection;
     if ((balloon.swayDirection > 0 && nextX >= boundary) || (balloon.swayDirection < 0 && nextX <= boundary)) {
@@ -572,7 +400,7 @@ class _Game01ScreenState extends BaseGameState<Game01Screen> with SingleTickerPr
   void _failLevel() {
     cancelAllTimers();
     stopBgm();
-    setState(() => _status = _GameStatus.gameOver);
+    setState(() => _status = GameStatus.gameOver);
     unawaited(registerGameCompletion());
     unawaited(saveBestScore());
   }
@@ -580,6 +408,19 @@ class _Game01ScreenState extends BaseGameState<Game01Screen> with SingleTickerPr
   /// 풍선 생성 (프레임 루프 안에서 호출되므로 setState를 쓰지 않는다)
   void _spawnBalloon() {
     if (_screenSize == Size.zero) return;
+    if (_lives > 0 && _lives < kMaxMiss && _recoveryBalloons.isEmpty && _random.nextDouble() < _recoverySpawnChance) {
+      const double size = 76;
+      _recoveryBalloons.add(
+        RecoveryBalloon(
+          id: _nextId++,
+          x: _random.nextDouble() * max(0, _screenSize.width - size),
+          y: _screenSize.height,
+          size: size,
+          speed: 145,
+        ),
+      );
+      return;
+    }
     final double sizeMultiplier = 1 - (1 - _kMinimumBalloonSizeMultiplier) * _difficultyProgress;
     final double size = kBalloonMinSize + _random.nextDouble() * (kBalloonMaxSize - kBalloonMinSize);
     final double scaledSize = size * sizeMultiplier;
@@ -621,21 +462,24 @@ class _Game01ScreenState extends BaseGameState<Game01Screen> with SingleTickerPr
   }
 
   void _popBalloon(Balloon balloon) {
-    if (_status != _GameStatus.playing || isPaused || balloon.isPopping) return;
+    if (_status != GameStatus.playing || isPaused || balloon.isPopping) return;
     balloon.isPopping = true;
-    if (_balloonEffectEnabled && _balloonEffectType == AppConst.balloonEffectTypeConfetti) {
-      _confettiBursts.add(_ConfettiBurst(
-        id: balloon.id,
-        centerX: balloon.x + balloon.size / 2,
-        centerY: balloon.y + balloon.size * 0.46,
-        balloonSize: balloon.size,
-        colors: switch (_confettiMode) {
-          AppConst.confettiModeBasic => [balloon.color],
-          AppConst.confettiModeRainbow => AppConst.balloonColors,
-          AppConst.confettiModeSelect => _confettiColors.isEmpty ? [AppConst.mainColor] : _confettiColors,
-          _ => [balloon.color],
-        },
-      ));
+    if (_balloonEffectEnabled &&
+        _balloonEffectType == AppConst.balloonEffectTypeConfetti) {
+      _confettiBursts.add(
+        _ConfettiBurst(
+          id: balloon.id,
+          centerX: balloon.x + balloon.size / 2,
+          centerY: balloon.y + balloon.size * 0.46,
+          balloonSize: balloon.size,
+          colors: switch (_confettiMode) {
+            AppConst.confettiModeBasic => [balloon.color],
+            AppConst.confettiModeRainbow => AppConst.balloonColors,
+            AppConst.confettiModeSelect => _confettiColors.isEmpty ? [AppConst.mainColor] : _confettiColors,
+            _ => [balloon.color],
+          },
+        ),
+      );
     }
     setState(() => _score++);
     playBalloonPopSfx();
@@ -649,7 +493,7 @@ class _Game01ScreenState extends BaseGameState<Game01Screen> with SingleTickerPr
   }
 
   void _tapBomb(Bomb bomb) {
-    if (_status != _GameStatus.playing || isPaused || bomb.isExploding) return;
+    if (_status != GameStatus.playing || isPaused || bomb.isExploding) return;
     bomb.isExploding = true;
     playBombTapSfx();
     _frameNotifier.notify();
@@ -661,7 +505,24 @@ class _Game01ScreenState extends BaseGameState<Game01Screen> with SingleTickerPr
     vibrateForMistake(count: count);
     setState(() {
       _lives = (_lives - count).clamp(0, kMaxMiss).toInt();
+      _restoredHeartIndex = null;
     });
+  }
+
+  void _tapRecoveryBalloon(RecoveryBalloon balloon) {
+    if (_status != GameStatus.playing || isPaused || !_recoveryBalloons.contains(balloon)) {
+      return;
+    }
+    setState(() {
+      _recoveryBalloons.remove(balloon);
+      if (_lives > 0 && _lives < kMaxMiss) {
+        _lives++;
+        _restoredHeartIndex = kMaxMiss - _lives;
+        _heartEffectRevision++;
+      }
+    });
+    playBalloonPopSfx();
+    _frameNotifier.notify();
   }
 
   void _removeExplodedBomb(Bomb bomb) {
@@ -692,7 +553,8 @@ class _Game01ScreenState extends BaseGameState<Game01Screen> with SingleTickerPr
                         return Stack(
                           children: [
                             for (final b in _balloons) _buildGameItem(b),
-                            for (final burst in _confettiBursts) _buildConfettiBurst(burst),
+                            for (final b in _recoveryBalloons)_buildGameItem(b),
+                            for (final burst in _confettiBursts)_buildConfettiBurst(burst),
                             for (final bomb in _bombs) _buildGameItem(bomb),
                           ],
                         );
@@ -700,13 +562,13 @@ class _Game01ScreenState extends BaseGameState<Game01Screen> with SingleTickerPr
                     ),
                   ),
                   _buildTopBar(),
-                  if (_status == _GameStatus.ready)
+                  if (_status == GameStatus.ready)
                     StartOverlay(
                       message: l10n.game01ScreenStartMessage(kMaxMiss),
                       buttonLabel: l10n.game01ScreenStartButton,
                       onStart: _startGame,
                     ),
-                  if (_status == _GameStatus.gameOver) _buildGameOverOverlay(),
+                  if (_status == GameStatus.gameOver) _buildGameOverOverlay(),
                 ],
               ),
             );
@@ -722,11 +584,40 @@ class _Game01ScreenState extends BaseGameState<Game01Screen> with SingleTickerPr
     return switch (item) {
       Balloon balloon => _buildBalloon(balloon),
       Bomb bomb => _buildBomb(bomb),
+      RecoveryBalloon balloon => _buildRecoveryBalloon(balloon),
     };
   }
 
+  Widget _buildRecoveryBalloon(RecoveryBalloon balloon) {
+    final left = balloon.x.clamp(0.0, max(0, _screenSize.width - balloon.size));
+    return Positioned(
+      key: ValueKey('recovery-${balloon.id}'),
+      left: left - touchPadding,
+      top: balloon.y - touchPadding,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () => _tapRecoveryBalloon(balloon),
+        child: Padding(
+          padding: const EdgeInsets.all(touchPadding),
+          child: SizedBox(
+            width: balloon.size,
+            height: balloon.size * 1.3,
+            child: CustomPaint(
+              painter: RecoveryBalloonPainter(
+                design: _recoveryDesign,
+                phase: _lastTick.inMicroseconds / 1e6,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   Widget _buildBalloon(Balloon b) {
-    final double left = b.x.clamp(0.0, max(0, _screenSize.width - b.size)).toDouble();
+    final double left = b.x
+        .clamp(0.0, max(0, _screenSize.width - b.size))
+        .toDouble();
 
     return Positioned(
       key: ValueKey(b.id),
@@ -776,14 +667,16 @@ class _Game01ScreenState extends BaseGameState<Game01Screen> with SingleTickerPr
             _confettiBursts.removeWhere((item) => item.id == burst.id);
             _frameNotifier.notify();
           },
-          builder: (context, progress, _) => CustomPaint(painter: _ConfettiPainter(progress, burst.colors)),
+          builder: (context, progress, _) => CustomPaint(painter: ConfettiPainter(progress, burst.colors)),
         ),
       ),
     );
   }
 
   Widget _buildBomb(Bomb bomb) {
-    final double maxLeft = (_screenSize.width - bomb.size).clamp(0, double.infinity).toDouble();
+    final double maxLeft = (_screenSize.width - bomb.size)
+        .clamp(0, double.infinity)
+        .toDouble();
     final double effectSize = bomb.size * 2.5;
     return Positioned(
       key: ValueKey('bomb-${bomb.id}'),
@@ -813,13 +706,19 @@ class _Game01ScreenState extends BaseGameState<Game01Screen> with SingleTickerPr
                         top: -(effectSize - (bomb.size + touchPadding * 2)) / 2,
                         width: effectSize,
                         height: effectSize,
-                        child: CustomPaint(painter: _ExplosionPainter(progress: progress)),
+                        child: CustomPaint(
+                          painter: ExplosionPainter(progress: progress),
+                        ),
                       ),
                     Transform.scale(
                       scale: 1 + progress * 0.8,
                       child: Opacity(
                         opacity: 1 - progress,
-                        child: SizedBox(width: bomb.size, height: bomb.size, child: const CustomPaint(painter: _BombPainter())),
+                        child: SizedBox(
+                          width: bomb.size,
+                          height: bomb.size,
+                          child: const CustomPaint(painter: BombPainter()),
+                        ),
                       ),
                     ),
                   ],
@@ -842,10 +741,9 @@ class _Game01ScreenState extends BaseGameState<Game01Screen> with SingleTickerPr
           for (int i = 0; i < kMaxMiss; i++)
             Padding(
               padding: EdgeInsets.only(right: i == kMaxMiss - 1 ? 0 : 3),
-              child: Icon(
-                Icons.favorite_rounded,
-                size: 32,
-                color: i >= kMaxMiss - _lives ? AppConst.infoChipIcon : Colors.transparent,
+              child: LifeHeart(
+                visible: i >= kMaxMiss - _lives,
+                effectRevision: i == _restoredHeartIndex ? _heartEffectRevision : null,
               ),
             ),
         ],

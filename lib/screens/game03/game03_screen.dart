@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:pangteojyo/l10n/app_localizations.dart';
 import 'package:pangteojyo/utils/app_const.dart';
 import 'package:pangteojyo/utils/base_game_state.dart';
+import 'package:pangteojyo/utils/game_status.dart';
 import 'package:pangteojyo/utils/game_storage.dart';
 import 'package:pangteojyo/utils/game_timer_group.dart';
 import 'package:pangteojyo/widgets/stopwatch_timer.dart';
@@ -29,12 +30,6 @@ const Duration _kFeedbackDuration = Duration(milliseconds: 700);
 
 /// 정답을 맞힌 뒤 다음 문제로 넘어가기 전 대기 시간
 const Duration _kNextRoundDelay = Duration(milliseconds: 300);
-
-enum _GameStatus {
-  ready, // 시작 전
-  playing, // 진행 중 (일시정지는 부모의 isPaused로 관리)
-  gameOver, // 시간 종료
-}
 
 // ───────── 모델 ─────────
 
@@ -155,7 +150,7 @@ class _Game03ScreenState extends BaseGameState<Game03Screen> {
   final GameTimerGroup _timers = GameTimerGroup();
   final Stopwatch _gameStopwatch = Stopwatch();
 
-  _GameStatus _status = _GameStatus.ready;
+  GameStatus _status = GameStatus.ready;
   int _score = 0;
   int _timeLeft = _kGameDuration;
 
@@ -185,7 +180,7 @@ class _Game03ScreenState extends BaseGameState<Game03Screen> {
   // ───────── BaseGameState 구현부 ─────────
 
   @override
-  bool get isPlaying => _status == _GameStatus.playing;
+  bool get isPlaying => _status == GameStatus.playing;
 
   @override
   String get bestScoreKey => GameStorage.bestScoreGame03;
@@ -203,7 +198,7 @@ class _Game03ScreenState extends BaseGameState<Game03Screen> {
   void startTimers() {
     _gameStopwatch.start();
     _timers.periodic('game-clock', const Duration(milliseconds: 100), () {
-      if (_status != _GameStatus.playing || isPaused) return;
+      if (_status != GameStatus.playing || isPaused) return;
 
       final int remainingMilliseconds = _kGameDuration * 1000 - _gameStopwatch.elapsedMilliseconds;
       if (remainingMilliseconds <= 0) {
@@ -247,7 +242,7 @@ class _Game03ScreenState extends BaseGameState<Game03Screen> {
       _prepareNextRound();
       _score = 0;
       _timeLeft = _kGameDuration;
-      _status = _GameStatus.playing;
+      _status = GameStatus.playing;
       _feedbackText = null;
     });
 
@@ -261,7 +256,7 @@ class _Game03ScreenState extends BaseGameState<Game03Screen> {
 
     setState(() {
       _timeLeft = 0;
-      _status = _GameStatus.gameOver;
+      _status = GameStatus.gameOver;
       _feedbackText = null;
       _pendingNext = false;
     });
@@ -282,13 +277,13 @@ class _Game03ScreenState extends BaseGameState<Game03Screen> {
     });
 
     _timers.once('feedback', _kFeedbackDuration, () {
-      if (!mounted || _status != _GameStatus.playing || isPaused) return;
+      if (!mounted || _status != GameStatus.playing || isPaused) return;
       setState(() => _feedbackText = null);
     });
   }
 
   void _onDropBalloon(int index) {
-    if (_status != _GameStatus.playing || isPaused || _feedbackText != null || _submitted || !_gridActive[index]) return;
+    if (_status != GameStatus.playing || isPaused || _feedbackText != null || _submitted || !_gridActive[index]) return;
     setState(() {
       _gridActive[index] = false;
       _placedBalloons.add(index);
@@ -296,7 +291,7 @@ class _Game03ScreenState extends BaseGameState<Game03Screen> {
   }
 
   void _returnBalloonToGrid(int index, Offset globalOffset, double size) {
-    if (_status != _GameStatus.playing || isPaused || _submitted || !_placedBalloons.contains(index)) return;
+    if (_status != GameStatus.playing || isPaused || _submitted || !_placedBalloons.contains(index)) return;
     final box = _gridKey.currentContext?.findRenderObject() as RenderBox?;
     if (box == null) return;
     final local = box.globalToLocal(globalOffset);
@@ -318,7 +313,7 @@ class _Game03ScreenState extends BaseGameState<Game03Screen> {
   );
 
   void _checkAnswer() {
-    if (_status != _GameStatus.playing || isPaused || _feedbackText != null || _submitted) return;
+    if (_status != GameStatus.playing || isPaused || _feedbackText != null || _submitted) return;
     final bool correct = _placedBalloons.length == _round.answer &&
         _placedBalloons.every((index) => _gridColors[index] == _round.targetColor);
     if (!correct) {
@@ -336,7 +331,7 @@ class _Game03ScreenState extends BaseGameState<Game03Screen> {
 
     _showFeedback(true);
     _timers.once('next-round', _kNextRoundDelay, () {
-      if (!mounted || _status != _GameStatus.playing || isPaused) return;
+      if (!mounted || _status != GameStatus.playing || isPaused) return;
       _timers.cancel('feedback');
       setState(() {
         _feedbackText = null;
@@ -357,7 +352,7 @@ class _Game03ScreenState extends BaseGameState<Game03Screen> {
   Widget build(BuildContext context) {
     l10n = AppLocalizations.of(context)!;
 
-    final bool showBoard = _status == _GameStatus.playing && !isPaused;
+    final bool showBoard = _status == GameStatus.playing && !isPaused;
 
     return withSystemBackPause(
       Scaffold(
@@ -419,13 +414,13 @@ class _Game03ScreenState extends BaseGameState<Game03Screen> {
               ),
               if (_feedbackText != null)
                 FeedbackOverlay(text: _feedbackText!, correct: _feedbackCorrect),
-              if (_status == _GameStatus.ready)
+              if (_status == GameStatus.ready)
                 StartOverlay(
                   message: l10n.game03ScreenStartMessage,
                   buttonLabel: l10n.game03ScreenStartButton,
                   onStart: _startGame,
                 ),
-              if (_status == _GameStatus.gameOver) _buildGameOverOverlay(),
+              if (_status == GameStatus.gameOver) _buildGameOverOverlay(),
             ],
           ),
         ),
@@ -492,7 +487,7 @@ class _Game03ScreenState extends BaseGameState<Game03Screen> {
   }
 
   Widget _buildDropArea() => DragTarget<int>(
-    onWillAcceptWithDetails: (details) => _status == _GameStatus.playing && !isPaused && !_submitted && _gridActive[details.data],
+    onWillAcceptWithDetails: (details) => _status == GameStatus.playing && !isPaused && !_submitted && _gridActive[details.data],
     onAcceptWithDetails: (details) => _onDropBalloon(details.data),
     builder: (context, candidates, rejected) => AnimatedContainer(
       duration: const Duration(milliseconds: 150),

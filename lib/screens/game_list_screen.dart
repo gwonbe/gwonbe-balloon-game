@@ -1,8 +1,8 @@
 import 'package:pangteojyo/l10n/app_localizations.dart';
-import 'package:pangteojyo/screens/game01_screen.dart';
-import 'package:pangteojyo/screens/game02_screen.dart';
-import 'package:pangteojyo/screens/game03_screen.dart';
-import 'package:pangteojyo/screens/game04_screen.dart';
+import 'package:pangteojyo/screens/game01/game01_screen.dart';
+import 'package:pangteojyo/screens/game02/game02_screen.dart';
+import 'package:pangteojyo/screens/game03/game03_screen.dart';
+import 'package:pangteojyo/screens/game04/game04_screen.dart';
 import 'package:pangteojyo/screens/settings_screen.dart';
 import 'package:pangteojyo/utils/app_const.dart';
 import 'package:pangteojyo/utils/game_storage.dart';
@@ -127,7 +127,7 @@ class _GameListScreenState extends State<GameListScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final List<GameItem> games = _buildGames(l10n, game01: true, game02: true, game03: false, game04: true);
+    final List<GameItem> games = _buildGames(l10n, game01: true, game02: true, game03: true, game04: true);
 
     return Scaffold(
       backgroundColor: AppConst.bgColor,
