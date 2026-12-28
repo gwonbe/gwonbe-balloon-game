@@ -112,6 +112,7 @@ class RecoveryBalloon extends Game01Item {
   double y;
   final double size;
   final double speed;
+  final Color color;
 
   RecoveryBalloon({
     required this.id,
@@ -119,6 +120,7 @@ class RecoveryBalloon extends Game01Item {
     required this.y,
     required this.size,
     required this.speed,
+    required this.color,
   });
 }
 
@@ -417,6 +419,7 @@ class _Game01ScreenState extends BaseGameState<Game01Screen> with SingleTickerPr
           y: _screenSize.height,
           size: size,
           speed: 145,
+          color: AppConst.balloonColors[_random.nextInt(AppConst.balloonColors.length)],
         ),
       );
       return;
@@ -605,6 +608,7 @@ class _Game01ScreenState extends BaseGameState<Game01Screen> with SingleTickerPr
             child: CustomPaint(
               painter: RecoveryBalloonPainter(
                 design: _recoveryDesign,
+                color: balloon.color,
                 phase: _lastTick.inMicroseconds / 1e6,
               ),
             ),
