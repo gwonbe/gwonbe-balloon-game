@@ -27,10 +27,10 @@ const double kBalloonMaxSize = 75; // 풍선의 최대 크기
 const double _kMinimumBalloonSizeMultiplier = 0.72; // 최고 난이도에서 풍선 크기 감소 비율
 
 // 난이도 설정
-const int _kBalloonsPerDifficultyStage = 10; // 난이도 단계가 상승하는 데 필요한 풍선 획득 개수
 const int _kMaxDifficultyStage = 10; // 최대 난이도 단계
-const double _kMaximumSpeedMultiplier = 2.35; // 난이도에 따른 최대 이동 속도 배율
+const double _kMaximumSpeedMultiplier = 2.17; // 난이도에 따른 최대 이동 속도 배율
 const double _kSpeedScale = 1.875; // 풍선과 폭탄의 기본 이동 속도 배율
+const double _kBalloonSpeedScale = 1.72; // 풍선의 기본 이동 속도 배율
 
 // 풍선 생성 간격 설정
 const double _kInitialBalloonSpawnInterval = 1.4; // 게임 시작 시 풍선 생성 간격(초)
@@ -355,9 +355,37 @@ class _Game01ScreenState extends BaseGameState<Game01Screen> with SingleTickerPr
   int _lives = kMaxMiss; // 현재 남아 있는 생명 수
 
   // 난이도 관리
-  int get _difficultyStage => min(_kMaxDifficultyStage, 1 + (_score ~/ _kBalloonsPerDifficultyStage),).toInt(); // 점수에 따라 결정되는 현재 난이도 단계
-  double get _difficultySpeedMultiplier => min(_kMaximumSpeedMultiplier, 1 + (_difficultyStage - 1) * 0.15,).toDouble(); // 난이도에 따른 이동 속도 배율
+  int get _difficultyStage => switch (_score) {
+    <= 10 => 1,
+    <= 20 => 2,
+    <= 30 => 3,
+    <= 40 => 4,
+    <= 50 => 5,
+    <= 60 => 6,
+    <= 70 => 7,
+    <= 80 => 8,
+    <= 90 => 9,
+    _ => _kMaxDifficultyStage,
+  };
+  double get _difficultySpeedMultiplier => min(_kMaximumSpeedMultiplier, 1 + (_difficultyStage - 1) * 0.13).toDouble(); // 난이도에 따른 이동 속도 배율
+  double get _bombSpeedMultiplier => min(2.35, 1 + (_difficultyStage - 1) * 0.15).toDouble();
   double get _difficultyProgress => (_difficultyStage - 1) / (_kMaxDifficultyStage - 1); // 전체 난이도 중 현재 진행 비율
+
+  // 풍선 생성 시 단계별 확률로 더블 풍선을 결정한다.
+  double get _doubleBalloonChance {
+    return switch (_difficultyStage) {
+      1 => 0.00,
+      2 => 0.03,
+      3 => 0.06,
+      4 => 0.09,
+      5 => 0.12,
+      6 => 0.16,
+      7 => 0.19,
+      8 => 0.22,
+      9 => 0.25,
+      _ => 0.28,
+    };
+  }
 
   // 화면 및 터치 설정
   double get _currentTouchPadding => touchPadding; // 현재 적용할 터치 판정 여유 공간
@@ -473,7 +501,7 @@ class _Game01ScreenState extends BaseGameState<Game01Screen> with SingleTickerPr
     }
     for (final bomb in _bombs) {
       if (!bomb.isExploding) {
-        bomb.y -= bomb.speed * _kSpeedScale * _difficultySpeedMultiplier * dt;
+        bomb.y -= bomb.speed * _kSpeedScale * _bombSpeedMultiplier * dt;
       }
     }
 
@@ -488,7 +516,7 @@ class _Game01ScreenState extends BaseGameState<Game01Screen> with SingleTickerPr
     final double balloonInterval = _kInitialBalloonSpawnInterval - (_kInitialBalloonSpawnInterval - _kFinalBalloonSpawnInterval) * difficultyProgress;
     while (_balloonSpawnElapsed >= balloonInterval) {
       _balloonSpawnElapsed -= balloonInterval;
-      final int count = _score >= 10 && _random.nextDouble() < 0.28 ? 2 : 1;
+      final int count = _random.nextDouble() < _doubleBalloonChance ? 2 : 1;
       for (var i = 0; i < count; i++) {
         _spawnBalloon();
       }
@@ -516,7 +544,7 @@ class _Game01ScreenState extends BaseGameState<Game01Screen> with SingleTickerPr
   // ───────── 객체 이동 ─────────
 
   void _moveBalloon(Balloon balloon, double dt) {
-    balloon.y -= balloon.speed * _kSpeedScale * _difficultySpeedMultiplier * dt;
+    balloon.y -= balloon.speed * _kBalloonSpeedScale * _difficultySpeedMultiplier * dt;
     switch (balloon.movement) {
       case BalloonMovement.straight:
         break;
