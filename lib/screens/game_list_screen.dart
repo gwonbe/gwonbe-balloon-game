@@ -127,7 +127,7 @@ class _GameListScreenState extends State<GameListScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final List<GameItem> games = _buildGames(l10n, game01: true, game02: true, game03: true, game04: true);
+    final List<GameItem> games = _buildGames(l10n, game01: true, game02: true, game03: false, game04: true);
 
     return Scaffold(
       backgroundColor: AppConst.bgColor,
