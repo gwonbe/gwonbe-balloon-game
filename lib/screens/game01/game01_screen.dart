@@ -347,8 +347,9 @@ class _Game01ScreenState extends BaseGameState<Game01Screen> with SingleTickerPr
     while (_balloonSpawnElapsed >= balloonInterval) {
       _balloonSpawnElapsed -= balloonInterval;
       final int count = _random.nextDouble() < _doubleBalloonChance ? 2 : 1;
+      Color? previousColor;
       for (var i = 0; i < count; i++) {
-        _spawnBalloon();
+        previousColor = _spawnBalloon(excludingColor: previousColor);
       }
     }
 
@@ -408,8 +409,12 @@ class _Game01ScreenState extends BaseGameState<Game01Screen> with SingleTickerPr
   }
 
   /// 풍선 생성 (프레임 루프 안에서 호출되므로 setState를 쓰지 않는다)
-  void _spawnBalloon() {
-    if (_screenSize == Size.zero) return;
+  Color? _spawnBalloon({Color? excludingColor}) {
+    if (_screenSize == Size.zero) return null;
+    final availableColors = AppConst.balloonColors
+        .where((color) => color != excludingColor)
+        .toList();
+    final color = availableColors[_random.nextInt(availableColors.length)];
     if (_lives > 0 && _lives < kMaxMiss && _recoveryBalloons.isEmpty && _random.nextDouble() < _recoverySpawnChance) {
       const double size = 76;
       _recoveryBalloons.add(
@@ -419,10 +424,10 @@ class _Game01ScreenState extends BaseGameState<Game01Screen> with SingleTickerPr
           y: _screenSize.height,
           size: size,
           speed: 145,
-          color: AppConst.balloonColors[_random.nextInt(AppConst.balloonColors.length)],
+          color: color,
         ),
       );
-      return;
+      return color;
     }
     final double sizeMultiplier = 1 - (1 - _kMinimumBalloonSizeMultiplier) * _difficultyProgress;
     final double size = kBalloonMinSize + _random.nextDouble() * (kBalloonMaxSize - kBalloonMinSize);
@@ -439,7 +444,7 @@ class _Game01ScreenState extends BaseGameState<Game01Screen> with SingleTickerPr
         x: startX,
         y: _screenSize.height,
         size: scaledSize,
-        color: AppConst.balloonColors[_random.nextInt(AppConst.balloonColors.length)],
+        color: color,
         speed: speed,
         movement: movement,
         swayCenterX: startX,
@@ -448,6 +453,7 @@ class _Game01ScreenState extends BaseGameState<Game01Screen> with SingleTickerPr
         swayDirection: _random.nextBool() ? 1 : -1,
       ),
     );
+    return color;
   }
 
   void _spawnBomb() {

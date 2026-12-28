@@ -97,34 +97,6 @@ class RecoveryBalloonPainter extends CustomPainter {
     }
 
     final path = design.createBodyPath(body);
-    final knotTop = Offset(size.width / 2, body.bottom - size.height * .10);
-    final knotBottom = Offset(size.width / 2, body.bottom + size.height * .045);
-    final string = Path()
-      ..moveTo(knotBottom.dx, knotBottom.dy)
-      ..quadraticBezierTo(
-        size.width * .39,
-        size.height * .87,
-        size.width * .54,
-        size.height * .99,
-      );
-    canvas.drawPath(
-      string,
-      Paint()
-        ..color = dark
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.5,
-    );
-    final knot = Path()
-      ..moveTo(knotTop.dx, knotTop.dy)
-      ..lineTo(knotBottom.dx - size.width * .065, knotBottom.dy)
-      ..quadraticBezierTo(
-        knotBottom.dx,
-        knotBottom.dy + size.height * .02,
-        knotBottom.dx + size.width * .065,
-        knotBottom.dy,
-      )
-      ..close();
-    canvas.drawPath(knot, Paint()..color = color);
     canvas.drawPath(
       path,
       Paint()
@@ -144,7 +116,7 @@ class RecoveryBalloonPainter extends CustomPainter {
         ..strokeWidth = 1.3,
     );
 
-    // 반사광과 작은 얼굴로 말랑한 풍선 느낌을 더한다.
+    // 반사광으로 말랑한 풍선 느낌을 더한다.
     canvas.drawOval(
       Rect.fromCenter(
         center: center + Offset(-body.width * .11, -body.height * .19),
@@ -152,45 +124,6 @@ class RecoveryBalloonPainter extends CustomPainter {
         height: body.height * .075,
       ),
       Paint()..color = Colors.white.withValues(alpha: .8),
-    );
-    final faceY = center.dy + body.height * .04;
-    final ink = Color.lerp(dark, const Color(0xFF392634), .65)!;
-    for (final side in [-1.0, 1.0]) {
-      canvas.drawOval(
-        Rect.fromCenter(
-          center: Offset(center.dx + side * body.width * .105, faceY),
-          width: body.width * .06,
-          height: body.height * .095,
-        ),
-        Paint()..color = ink,
-      );
-      canvas.drawOval(
-        Rect.fromCenter(
-          center: Offset(
-            center.dx + side * body.width * .19,
-            faceY + body.height * .08,
-          ),
-          width: body.width * .10,
-          height: body.height * .045,
-        ),
-        Paint()..color = const Color(0xFFFF8A9F).withValues(alpha: .85),
-      );
-    }
-    final smile = Path()
-      ..moveTo(center.dx - body.width * .05, faceY + body.height * .09)
-      ..quadraticBezierTo(
-        center.dx,
-        faceY + body.height * .18,
-        center.dx + body.width * .05,
-        faceY + body.height * .09,
-      );
-    canvas.drawPath(
-      smile,
-      Paint()
-        ..color = ink
-        ..style = PaintingStyle.stroke
-        ..strokeCap = StrokeCap.round
-        ..strokeWidth = 1.5,
     );
   }
 
