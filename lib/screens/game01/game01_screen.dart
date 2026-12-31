@@ -10,6 +10,7 @@ import 'package:pangteojyo/widgets/balloon_painter.dart';
 import 'package:pangteojyo/screens/game01/game01_effect_painters.dart';
 import 'package:pangteojyo/screens/game01/game01_life_heart.dart';
 import 'package:pangteojyo/screens/game01/game01_recovery_balloon_painter.dart';
+import 'package:pangteojyo/screens/game01/game01_sky.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 
@@ -168,6 +169,11 @@ class _Game01ScreenState extends BaseGameState<Game01Screen> with SingleTickerPr
 
   // 점수 및 생명 관리
   int _score = 0; // 현재 게임 점수
+  // 난이도가 최대에 도달한 뒤에도 2단계마다 하늘을 순환한다.
+  Game01SkyPeriod get _skyPeriod {
+    final int stageIndex = _score == 0 ? 0 : (_score - 1) ~/ 10;
+    return Game01SkyPeriod.values[(stageIndex ~/ 2) % Game01SkyPeriod.values.length];
+  }
   int _lives = kMaxMiss; // 현재 남아 있는 생명 수
   int? _restoredHeartIndex;
   int _heartEffectRevision = 0;
@@ -551,7 +557,8 @@ class _Game01ScreenState extends BaseGameState<Game01Screen> with SingleTickerPr
         body: LayoutBuilder(
           builder: (context, constraints) {
             _screenSize = Size(constraints.maxWidth, constraints.maxHeight);
-            return GameBackground(
+            return Game01Sky(
+              period: _skyPeriod,
               child: Stack(
                 children: [
                   // 풍선 레이어: _frameNotifier가 알릴 때만 이 부분만 다시 빌드된다.
