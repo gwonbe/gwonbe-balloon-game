@@ -37,7 +37,7 @@ const double _kMinimumBalloonSizeMultiplier = 0.72; // 최고 난이도에서 �
 
 // 난이도 설정
 const int _kMaxDifficultyStage = 10; // 최대 난이도 단계
-const double _kMaximumSpeedMultiplier = 2.17; // 난이도에 따른 최대 이동 속도 배율
+const double _kMaximumSpeedMultiplier = 1.69; // 난이도에 따른 최대 풍선 속도 배율
 const double _kSpeedScale = 1.875; // 풍선과 폭탄의 기본 이동 속도 배율
 const double _kBalloonSpeedScale = 1.72; // 풍선의 기본 이동 속도 배율
 
@@ -170,9 +170,9 @@ class _Game01ScreenState extends BaseGameState<Game01Screen> with SingleTickerPr
   // 점수 및 생명 관리
   int _score = 0; // 현재 게임 점수
   // 난이도가 최대에 도달한 뒤에도 2단계마다 하늘을 순환한다.
-  Game01SkyPeriod get _skyPeriod {
+  SkyPeriod get _skyPeriod {
     final int stageIndex = _score == 0 ? 0 : (_score - 1) ~/ 10;
-    return Game01SkyPeriod.values[(stageIndex ~/ 2) % Game01SkyPeriod.values.length];
+    return SkyPeriod.values[(stageIndex ~/ 2) % SkyPeriod.values.length];
   }
   int _lives = kMaxMiss; // 현재 남아 있는 생명 수
   int? _restoredHeartIndex;
@@ -191,7 +191,10 @@ class _Game01ScreenState extends BaseGameState<Game01Screen> with SingleTickerPr
     <= 90 => 9,
     _ => _kMaxDifficultyStage,
   };
-  double get _difficultySpeedMultiplier => min(_kMaximumSpeedMultiplier, 1 + (_difficultyStage - 1) * 0.13,).toDouble(); // 난이도에 따른 이동 속도 배율
+  double get _difficultySpeedMultiplier {
+    if (_difficultyStage <= 2) return 1 + (_difficultyStage - 1) * 0.13; // 1~2 단계
+    return min(_kMaximumSpeedMultiplier, 1.13 + (_difficultyStage - 2) * 0.07); // 나머지 단계
+  }
   double get _bombSpeedMultiplier => min(2.35, 1 + (_difficultyStage - 1) * 0.15).toDouble();
   double get _difficultyProgress => (_difficultyStage - 1) / (_kMaxDifficultyStage - 1); // 전체 난이도 중 현재 진행 비율
 
@@ -199,15 +202,15 @@ class _Game01ScreenState extends BaseGameState<Game01Screen> with SingleTickerPr
   double get _doubleBalloonChance {
     return switch (_difficultyStage) {
       1 => 0.00,
-      2 => 0.03,
-      3 => 0.06,
-      4 => 0.09,
-      5 => 0.12,
-      6 => 0.16,
-      7 => 0.19,
-      8 => 0.22,
-      9 => 0.25,
-      _ => 0.28,
+      2 => 0.02,
+      3 => 0.04,
+      4 => 0.06,
+      5 => 0.08,
+      6 => 0.10,
+      7 => 0.12,
+      8 => 0.14,
+      9 => 0.16,
+      _ => 0.18,
     };
   }
 

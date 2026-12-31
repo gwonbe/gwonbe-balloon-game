@@ -2,19 +2,19 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 
-enum Game01SkyPeriod { day, sunset, night, dawn }
+enum SkyPeriod { day, sunset, night, dawn }
 
 class Game01Sky extends StatelessWidget {
-  final Game01SkyPeriod period;
+  final SkyPeriod period;
   final Widget child;
 
   const Game01Sky({super.key, required this.period, required this.child});
 
   List<Color> get _colors => switch (period) {
-    Game01SkyPeriod.day => [Color(0xFFA7DFE1), Color(0xFFCCFFFE), Color(0xFFEBFCFF)],
-    Game01SkyPeriod.sunset => const [Color(0xFF71529A), Color(0xFFF59A75), Color(0xFFFFD79A),],
-    Game01SkyPeriod.night => const [Color(0xFF10131C), Color(0xFF202633), Color(0xFF303A48),],
-    Game01SkyPeriod.dawn => const [Color(0xFF777DB5), Color(0xFFF5B8C7), Color(0xFFFFE3BC),],
+    SkyPeriod.day => const [Color(0xFF87CEEB), Color(0xFFB4E3F3), Color(0xFFE0F7FA)],
+    SkyPeriod.sunset => const [Color(0xFF71529A), Color(0xFFF59A75), Color(0xFFFFD79A)],
+    SkyPeriod.night => const [Color(0xFF10131C), Color(0xFF202633), Color(0xFF303A48)],
+    SkyPeriod.dawn => const [Color(0xFF777DB5), Color(0xFFF5B8C7), Color(0xFFFFE3BC)],
   };
 
   @override
@@ -50,13 +50,13 @@ class Game01Sky extends StatelessWidget {
 }
 
 class _SkyDetailsPainter extends CustomPainter {
-  final Game01SkyPeriod period;
+  final SkyPeriod period;
 
   const _SkyDetailsPainter(this.period);
 
   @override
   void paint(Canvas canvas, Size size) {
-    if (size.isEmpty || period != Game01SkyPeriod.night) return;
+    if (size.isEmpty || period != SkyPeriod.night) return;
     // 화면 전체에 고르게 퍼지도록 영역마다 별 위치를 무작위로 정한다.
     // 고정 시드를 사용해 다시 그릴 때 별이 움직이지 않게 한다.
     final random = Random(42);
